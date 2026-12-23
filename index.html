@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شركة أسطول المعمورة للشحن - النظام السحابي</title>
+  <style>
+    :root {
+      --primary: #07192d;
+      --primary-light: #133b63;
+      --accent: #eab308;
+      --accent-bright: #facc15;
+      --accent-soft: rgba(250, 204, 21, 0.16);
+      --bg: #e6edf5;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --ink-border: #0f172a;
+      --danger: #dc2626;
+      --success: #059669;
+      --warning: #d97706;
+      --cyan: #0284c7;
+      --violet: #6d28d9;
+      --sidebar-w: 192px;
+      --header-h: 58px;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden; }
+    body.locked { overflow: hidden; }
+
+    .login-gate {
+      position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(250, 204, 21, 0.28), transparent 42%),
+        radial-gradient(circle at 86% 82%, rgba(16, 185, 129, 0.22), transparent 44%),
+        linear-gradient(135deg, #04101d 0%, #09213b 52%, #133b63 100%);
+    }
+    .login-gate.hidden { display: none; }
+
+    .login-card {
+      width: 100%; max-width: 520px; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 24px; overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(250, 204, 21, 0.35);
+      border: 2.5px solid var(--accent-bright);
+    }
+
+    .login-top {
+      background: linear-gradient(135deg, #04101d 0%, #0e2c4b 58%, #164675 100%);
+      padding: 26px 24px 22px; text-align: center; color: #fff; border-bottom: 4px solid var(--accent-bright);
+    }
+    .login-logo-ring {
+      width: 108px; height: 108px; margin: 0 auto 12px; border-radius: 24px; background: #fff; padding: 8px;
+      display: flex; align-items: center; justify-content: center; border: 3px solid var(--accent-bright);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+    .login-logo-ring img { width: 100%; height: 100%; object-fit: contain; border-radius: 14px; }
+    .login-badge {
+      display: inline-block; padding: 4px 14px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.24), rgba(16, 185, 129, 0.2));
+      border: 1px solid rgba(250, 204, 21, 0.75); color: #fef08a; font-size: 0.78rem; font-weight: 800; margin-bottom: 8px;
+    }
+    .login-top h2 { margin: 0; font-size: 1.36rem; color: var(--accent-bright); }
+    .login-top p { margin: 6px 0 0; font-size: 0.86rem; color: #e0f2fe; }
+
+    .login-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .login-field { display: flex; flex-direction: column; gap: 6px; }
+    .login-field label { font-size: 0.9rem; font-weight: 800; color: var(--primary); }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .login-field input {
+      width: 100%; padding: 12px 14px; border: 1.5px solid #94a3b8; border-radius: 12px;
+      font-size: 0.98rem; background: #fff; color: var(--text);
+    }
+    .pass-toggle { position: absolute; left: 10px; background: none; border: none; cursor: pointer; font-size: 1.05rem; color: var(--muted); padding: 4px; }
+
+    .login-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; margin-top: 6px; align-items: stretch; }
+    .login-submit {
+      min-height: 54px; padding: 10px 14px; border: 2px solid #60a5fa; border-radius: 14px;
+      background: linear-gradient(135deg, #0b1f33 0%, #16389c 55%, #1d4ed8 100%);
+      color: #fff; font-size: 0.98rem; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .login-clear {
+      min-height: 54px; padding: 10px 16px; border-radius: 14px; border: 2px solid var(--accent);
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); color: #78350f; font-size: 0.92rem; font-weight: 900; cursor: pointer;
+    }
+    .login-exit {
+      min-height: 54px; padding: 10px 14px; border-radius: 14px; border: 2px solid #fca5a5;
+      background: linear-gradient(135deg, #991b1b 0%, #dc2626 58%, #ef4444 100%);
+      color: #fff; font-size: 0.98rem; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .login-exit .exit-ico-badge {
+      width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,0.2); border: 1.5px solid rgba(254,202,202,0.85);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .login-exit .exit-ico-badge svg { width: 20px; height: 20px; }
+    @media (max-width: 520px) { .login-actions { grid-template-columns: 1fr; } }
+
+    .login-error { display: none; padding: 10px 12px; border-radius: 10px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; font-size: 0.86rem; font-weight: 800; text-align: center; }
+    .login-error.show { display: block; }
+    .login-foot { padding: 12px 24px 18px; border-top: 1px dashed var(--border); display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); background: #f8fafc; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #0f355b 55%, #194d80 100%);
+      color: #fff; min-height: var(--header-h); padding: 6px 14px;
+      display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center;
+      border-bottom: 3px solid var(--accent-bright); gap: 10px; position: sticky; top: 0; z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; }
+    .brand img { height: 40px; width: 62px; background: #fff; padding: 3px 6px; border-radius: 8px; object-fit: contain; border: 2px solid var(--accent-bright); }
+    .brand h1 { margin: 0; font-size: 1.02rem; color: var(--accent-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p { display: none; margin: 1px 0 0; font-size: 0.74rem; color: #e0f2fe; }
+    @media (min-width: 1200px) { .brand p { display: block; } }
+
+    .header-controls { display: flex; align-items: center; gap: 7px; flex-shrink: 0; position: relative; }
+    .header-controls .btn { padding: 6px 10px; font-size: 0.8rem; }
+    .sync-pill { padding: 4px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; border: 1px solid rgba(255,255,255,0.35); background: rgba(16,185,129,0.22); color: #d1fae5; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+    .sync-pill.offline { background: rgba(245,158,11,0.25); color: #fef08a; }
+    .role-box { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.14); padding: 4px 11px; border-radius: 9px; border: 1px solid rgba(250,204,21,0.65); font-size: 0.82rem; white-space: nowrap; }
+    .btn-sidebar-toggle { display: none; white-space: nowrap; }
+    .app-shell.sidebar-hidden .btn-sidebar-toggle { display: inline-flex; }
+
+    .quick-menu-popover {
+      display: none; position: fixed; top: calc(var(--header-h) + 6px); right: 14px; z-index: 120;
+      width: 245px; background: linear-gradient(180deg, #07192d 0%, #103152 100%);
+      border: 2px solid var(--accent-bright); border-radius: 14px; padding: 10px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); flex-direction: column; gap: 6px;
+    }
+    .quick-menu-popover.open { display: flex; }
+    .quick-menu-popover button {
+      width: 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      color: #fff; padding: 9px 12px; border-radius: 9px; font-weight: 800; font-size: 0.86rem;
+      cursor: pointer; text-align: right; display: flex; align-items: center; gap: 8px;
+    }
+    .quick-menu-popover button:hover { background: var(--accent-bright); color: var(--primary); }
+
+    .app-shell { display: flex; min-height: calc(100vh - var(--header-h)); align-items: stretch; }
+    .app-shell.sidebar-hidden aside.sidebar { display: none; }
+    .app-shell.sidebar-hidden main { max-width: 100%; }
+
+    aside.sidebar {
+      width: var(--sidebar-w); flex-shrink: 0;
+      background: linear-gradient(180deg, #07192d 0%, #103152 55%, #0a223b 100%);
+      color: #fff; border-left: 3px solid var(--accent-bright); padding: 12px 10px;
+      display: flex; flex-direction: column; gap: 7px; position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); overflow-y: auto;
+    }
+    .sidebar-title { font-size: 0.76rem; font-weight: 800; color: var(--accent-bright); padding: 6px 8px 9px; border-bottom: 1px solid rgba(255,255,255,0.14); display: flex; justify-content: space-between; }
+    aside.sidebar button {
+      width: 100%; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 11px; border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      color: #f1f5f9; display: flex; align-items: center; gap: 8px; text-align: right; transition: all 0.2s ease;
+    }
+    aside.sidebar button:hover:not(.active) { background: rgba(255, 255, 255, 0.16); border-color: rgba(250, 204, 21, 0.45); transform: translateX(-2px); }
+    aside.sidebar button.nav-report-btn { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.55); color: #d1fae5; }
+    aside.sidebar button.active { background: linear-gradient(135deg, #facc15, #d4af37); color: #07192d; border-color: #fef08a; font-weight: 900; }
+    .sidebar-footer { margin-top: auto; padding: 10px; border-radius: 10px; background: var(--accent-soft); border: 1px solid rgba(250, 204, 21, 0.45); font-size: 0.74rem; color: #f8fafc; line-height: 1.5; }
+    .sidebar-footer code { color: var(--accent-bright); font-family: Consolas, monospace; font-weight: 700; }
+
+    main { flex: 1; min-width: 0; max-width: 1380px; margin: 0 auto; padding: 8px 14px 14px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .section-icon { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .icon-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+    .icon-amber { background: linear-gradient(135deg, #d97706, #facc15); color: #07192d; }
+    .icon-violet { background: linear-gradient(135deg, #6d28d9, #8b5cf6); color: #fff; }
+    .icon-sky { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; }
+    .section-heading { display: flex; align-items: center; gap: 10px; }
+    .section-heading .meta-sub { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      aside.sidebar { position: static; width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; border-left: none; border-bottom: 3px solid var(--accent-bright); }
+      .sidebar-title, .sidebar-footer { display: none; }
+      aside.sidebar button { width: auto; flex: 1 1 auto; justify-content: center; padding: 9px 12px; }
+    }
+
+    .dash-hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #123a63 60%, #1b5690 100%);
+      color: #fff; border-radius: 12px; padding: 10px 16px; border-bottom: 3px solid var(--accent-bright);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 9px;
+    }
+    .dash-hero h2 { margin: 0; font-size: 1.14rem; color: var(--accent-bright); }
+    .dash-hero .meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; align-items: center; }
+    .dash-pill { background: rgba(255,255,255,0.14); border: 1px solid rgba(250,204,21,0.55); padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+
+    .dash-group { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 9px; }
+    .dash-group-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 2px solid #f1f5f9; font-weight: 800; color: var(--primary); font-size: 0.94rem; }
+    .dash-group-title .tag { font-size: 0.75rem; padding: 2px 9px; border-radius: 999px; background: #fef08a; color: #78350f; font-weight: 800; }
+
+    .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+    @media (max-width: 960px) { .kpi-grid-3, .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .kpi-grid-3, .kpi-grid-4 { grid-template-columns: 1fr; } }
+
+    .grand-summary-card { break-inside: avoid; page-break-inside: avoid; }
+    .grand-kpi-row { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
+
+    .kpi-card { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--border); border-top: 4px solid var(--primary); border-radius: 11px; padding: 9px 12px; text-align: center; }
+    .kpi-card.gold { border-top-color: var(--accent-bright); }
+    .kpi-card.emerald { border-top-color: var(--success); }
+    .kpi-card.sky { border-top-color: var(--cyan); }
+    .kpi-card.violet { border-top-color: var(--violet); }
+    .kpi-card.amber { border-top-color: var(--warning); }
+    .kpi-num { font-size: 1.55rem; font-weight: 900; color: var(--primary); line-height: 1.15; }
+    .kpi-lbl { margin-top: 3px; font-size: 0.86rem; font-weight: 700; color: #334155; }
+    .kpi-sub { margin-top: 1px; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+    .card { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: 0 4px 16px rgba(7,25,45,0.07); margin-bottom: 14px; border: 1px solid var(--border); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 9px; border-bottom: 2px solid #f1f5f9; flex-wrap: wrap; gap: 10px; }
+    .card-header h2 { margin: 0; font-size: 1.08rem; color: var(--primary); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.85rem; font-weight: 700; color: var(--primary); }
+    .field input, .field select { padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; background: #fff; }
+    .field input[readonly] { background: #f1f5f9; font-weight: 700; color: var(--primary); border-style: dashed; }
+
+    .invoice-blocks { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+    .inv-block { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1.5px solid var(--border); border-right: 5px solid var(--primary); border-radius: 12px; padding: 14px 16px; }
+    .inv-block.block-service { border-right-color: var(--cyan); }
+    .inv-block.block-driver { border-right-color: var(--success); }
+    .inv-block.block-locks { border-right-color: var(--warning); }
+    .inv-block.block-bags { border-right-color: var(--violet); }
+    .inv-block-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding-bottom: 7px; border-bottom: 1.5px solid #e2e8f0; }
+    .inv-block-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; font-size: 0.98rem; color: var(--primary); }
+    .inv-block-num { width: 26px; height: 26px; border-radius: 8px; background: var(--primary); color: var(--accent-bright); display: inline-flex; align-items: center; justify-content: center; font-size: 0.84rem; font-weight: 900; }
+    .inv-block-tag { font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #fef9c3; color: #78350f; border: 1px solid #fde047; }
+    .inv-sub-divider { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1; }
+    .inv-sub-label { display: block; font-size: 0.82rem; font-weight: 800; color: #334155; margin-bottom: 8px; }
+    .bags-total-bar { margin-top: 10px; display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+    .bags-total-bar .field { min-width: 210px; }
+
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); }
+    .driver-reports-box { margin-top: 16px; padding: 14px; border-radius: 12px; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 45%, #fff 100%); border: 1px solid #f59e0b; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: end; }
+    .report-filter-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: linear-gradient(90deg, #eef2ff 0%, #e0f2fe 100%); border: 1px solid #93c5fd; border-radius: 10px; padding: 11px 14px; margin-bottom: 14px; }
+    .report-filter-bar select { padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px; font-weight: 700; color: var(--primary); background: #fff; }
+    .invoice-footer { margin-top: 16px; padding: 12px 16px; background: #f1f5f9; border-right: 4px solid var(--success); border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .lookup-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #ecfdf5; padding: 10px 14px; border-radius: 10px; border: 1px solid #6ee7b7; margin-bottom: 14px; }
+    .lookup-bar input { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; width: 190px; font-weight: 700; background: #fff; }
+
+    .deleted-notice-banner {
+      background: #fef2f2; border: 1.5px solid #fca5a5; border-right: 5px solid var(--danger);
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; color: #7f1d1d; font-size: 0.88rem; font-weight: 700;
+    }
+    .deleted-log-box {
+      margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #fff7ed;
+      border: 1.5px solid #fdba74; border-right: 5px solid var(--warning);
+    }
+    .deleted-log-title { font-weight: 900; color: #9a3412; margin-bottom: 8px; font-size: 0.95rem; }
+
+    .perms-panel { margin-top: 16px; background: linear-gradient(180deg, #f0f9ff 0%, #f8fafc 100%); border: 1.5px solid #bae6fd; border-radius: 14px; padding: 16px; }
+    .perms-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .perms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .perm-card { background: #fff; border: 1.5px solid var(--border); border-right: 4px solid var(--cyan); border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+    .perm-card.active { border-right-color: var(--success); background: #ecfdf5; border-color: #6ee7b7; }
+    .perm-info { display: flex; flex-direction: column; gap: 2px; }
+    .perm-ar { font-weight: 800; color: var(--primary); font-size: 0.9rem; }
+    .perm-code { font-size: 0.74rem; color: #0369a1; font-family: Consolas, monospace; font-weight: 700; }
+
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; }
+    .btn-accent { background: linear-gradient(135deg, #facc15, #d4af37); color: var(--primary); }
+    .btn-success { background: linear-gradient(135deg, #047857, #10b981); color: #fff; }
+    .btn-warning { background: linear-gradient(135deg, #b45309, #f59e0b); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #991b1b, #ef4444); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-home { background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1.5px solid #2563eb; color: #1e3a8a; }
+    .btn-logout { background: linear-gradient(135deg, #991b1b, #dc2626); border: 1px solid #fecaca; color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.86rem; }
+    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: center; }
+    th { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; }
+    tfoot td { background: #fef9c3; color: var(--primary); font-weight: 900; border-top: 2.5px solid var(--primary); }
+    tr:nth-child(even) { background: #f8fafc; }
+
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; display: inline-block; margin: 1px; }
+    .badge-ok { background: #d1fae5; color: #065f46; }
+    .badge-out { background: #fef3c7; color: #92400e; }
+    .badge-info { background: #e0f2fe; color: #0369a1; }
+    .badge-role { background: #e0f2fe; color: #0369a1; }
+    .badge-del { background: #fee2e2; color: #991b1b; }
+
+    .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 0.9rem; font-weight: 700; display: none; }
+    .alert.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; display: block; }
+    .alert.success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; display: block; }
+
+    .logo-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .logo-chip { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; font-size: 0.82rem; }
+    .logo-chip img { height: 30px; width: 56px; object-fit: contain; background: #fff; padding: 2px; border-radius: 4px; }
+
+    .doc-banner { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 18px; margin-bottom: 16px; border-radius: 12px; background: linear-gradient(90deg, #ecfdf5 0%, #f8fafc 60%, #eff6ff 100%); border: 1px solid #a7f3d0; border-right: 5px solid var(--success); flex-wrap: wrap; }
+    .doc-banner-logos { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .doc-banner img { height: 58px; width: 108px; background: #fff; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); object-fit: contain; }
+
+    .report-sheet-header { border: 2px solid var(--primary); border-radius: 12px; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); padding: 14px 18px; margin-bottom: 14px; border-bottom: 4px solid var(--accent-bright); }
+    .report-header-grid { display: grid; grid-template-columns: 145px 1fr 145px; align-items: center; gap: 14px; }
+    .report-side-logo { height: 70px; width: 135px; object-fit: contain; background: #fff; border: 1.5px solid var(--ink-border); border-radius: 8px; padding: 5px 8px; justify-self: center; }
+    .report-center-title { text-align: center; }
+    .report-center-title h2 { margin: 0; font-size: 1.35rem; color: var(--primary); }
+    .report-center-title .sub { color: var(--muted); font-size: 0.88rem; margin-top: 4px; font-weight: 600; }
+
+    .driver-info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+    .driver-info-cell { background: #fff; border: 1.5px solid var(--ink-border); border-radius: 6px; padding: 8px 12px; text-align: center; }
+    .driver-info-cell .lbl { font-size: 0.78rem; color: var(--muted); font-weight: 700; display: block; }
+    .driver-info-cell .val { font-size: 1rem; color: var(--primary); font-weight: 800; margin-top: 3px; display: block; }
+
+    .receipt-sheet { background: #fff; border: 2px solid var(--ink-border); border-radius: 8px; padding: 18px 20px; color: #0f172a; }
+    .receipt-top { display: grid; grid-template-columns: 140px 1fr 140px; align-items: center; gap: 12px; border-bottom: 2px solid var(--ink-border); padding-bottom: 12px; }
+    .receipt-top img { height: 76px; width: 132px; object-fit: contain; border: 1.5px solid var(--ink-border); border-radius: 6px; padding: 4px; background: #fff; justify-self: center; }
+    .receipt-company { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .receipt-company h3 { margin: 0; font-size: 1.45rem; color: var(--primary); }
+    .receipt-company .en { font-weight: 700; letter-spacing: 0.4px; font-size: 0.92rem; color: #334155; direction: ltr; }
+    .receipt-order-sub { display: inline-flex; align-items: center; gap: 10px; border: 2px solid var(--primary); border-radius: 6px; padding: 4px 14px; background: #f8fafc; }
+    .receipt-order-sub .num { font-size: 1.15rem; font-weight: 800; color: #b91c1c; letter-spacing: 1px; }
+
+    .receipt-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; font-size: 0.88rem; direction: ltr; }
+    .meta-panel.en-panel { border: 1.5px solid var(--ink-border); border-radius: 6px; padding: 8px 12px; background: #fcfdff; direction: ltr; text-align: left; }
+    .meta-panel.ar-panel { border: 1.5px solid var(--ink-border); border-radius: 6px; padding: 8px 12px; background: #fcfdff; direction: rtl; text-align: right; }
+    .meta-row { display: grid; grid-template-columns: 135px 1fr; align-items: center; border-bottom: 1px dashed #cbd5e1; padding: 5px 0; gap: 8px; }
+    .meta-row:last-child { border-bottom: none; }
+    .meta-center { text-align: center; font-weight: 800; }
+
+    .receipt-body { display: grid; grid-template-columns: 1fr 1.75fr; gap: 12px; margin-top: 12px; direction: rtl; }
+    .side-summary { border: 2px solid var(--ink-border); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+    .side-item { flex: 1; border-bottom: 1.5px solid var(--ink-border); padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .side-item:last-child { border-bottom: none; }
+    .side-row-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .side-item .en-lbl { font-size: 0.76rem; font-weight: 700; color: #334155; direction: ltr; }
+    .side-item .ar-lbl { font-size: 0.82rem; font-weight: 700; color: var(--primary); }
+    .side-item .val { font-size: 0.98rem; font-weight: 800; text-align: center; margin-top: 3px; }
+    .side-sub-origin { margin-top: 5px; padding-top: 5px; border-top: 1px dashed #94a3b8; font-size: 0.8rem; text-align: center; }
+
+    .receipt-main-col { display: flex; flex-direction: column; gap: 10px; }
+    .receipt-table { width: 100%; border-collapse: collapse; margin: 0; font-size: 0.84rem; }
+    .receipt-table th { background: #e2e8f0; color: #0f172a; border: 2px solid var(--ink-border); padding: 6px 5px; font-size: 0.76rem; }
+    .receipt-table th .th-en { display: block; font-size: 0.68rem; font-weight: 700; color: #334155; direction: ltr; margin-top: 2px; }
+    .receipt-table td { border: 2px solid var(--ink-border); padding: 7px 6px; }
+    .receipt-extra { border: 1.5px solid var(--ink-border); border-radius: 6px; padding: 10px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.86rem; background: #f8fafc; }
+    .receipt-declaration { margin-top: 12px; border-top: 2px solid var(--ink-border); padding-top: 10px; font-size: 0.86rem; }
+    .sig-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+    .sig-box { border: 1.5px solid var(--ink-border); border-radius: 6px; padding: 10px 12px; background: #fcfdff; display: flex; flex-direction: column; gap: 6px; }
+    .sig-line { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #64748b; color: var(--muted); }
+    .receipt-editor-footer { margin-top: 12px; padding: 8px 12px; border-top: 2px solid var(--primary); background: #f8fafc; border-radius: 6px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.86rem; }
+
+    .service-checks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+    .chk-card { border: 1.5px solid var(--ink-border); border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 0.86rem; background: #fff; }
+    .chk-card.checked { background: #eff6ff; border-color: var(--primary); }
+    .chk-box { width: 22px; height: 22px; border: 2px solid var(--ink-border); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; }
+    .chk-card.checked .chk-box { background: var(--primary); color: #fff; }
+
+    .reports-modal {
+      display: none; position: fixed; inset: 0; z-index: 150;
+      background: rgba(6, 22, 41, 0.72); backdrop-filter: blur(4px);
+      overflow-y: auto; padding: 18px;
+    }
+    .reports-modal.open { display: block; }
+    .reports-modal-card {
+      max-width: 1360px; margin: 0 auto; background: #f1f5f9; border-radius: 18px;
+      border: 3px solid var(--accent-bright); overflow: hidden; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+    }
+    .reports-modal-top {
+      background: linear-gradient(135deg, #061629 0%, #0f355c 60%, #18548c 100%);
+      color: #fff; padding: 14px 20px; border-bottom: 4px solid var(--accent-bright);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .reports-modal-top h2 { margin: 0; font-size: 1.2rem; color: var(--accent-bright); }
+    .reports-modal-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 8mm; }
+      body.printing-service-report,
+      body.printing-driver-modal { @page { size: A4 landscape; margin: 8mm; } }
+      .login-gate, header, aside.sidebar, .quick-menu-popover, .no-print { display: none !important; }
+      body { background: #fff; margin: 0; }
+      .app-shell { display: block; }
+      main { max-width: 100%; margin: 0; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; margin: 0; }
+      .section { display: none !important; }
+      .section.active { display: block !important; }
+      body.printing-invoice #invoiceFormCard,
+      body.printing-invoice #invoicesListCard { display: none !important; }
+      body.printing-driver-modal .app-shell { display: none !important; }
+      body.printing-driver-modal .reports-modal { position: static; background: #fff; padding: 0; overflow: visible; }
+      body.printing-driver-modal .reports-modal-card { border: none; box-shadow: none; background: #fff; }
+      .receipt-sheet { border: 1.5px solid #000; padding: 10px 12px; }
+      .report-sheet-header { border: 1.5px solid #000; }
+      .grand-kpi-row .kpi-card { padding: 7px 8px !important; min-width: 0; }
+      .grand-kpi-row .kpi-num { font-size: 1.25rem !important; }
+    }
+  </style>
+</head>
+<body class="locked">
+
+<div class="login-gate" id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="login-card">
+    <div class="login-top">
+      <div class="login-logo-ring"><img id="loginBrandLogo" alt="شعار شركة أسطول المعمورة للشحن" /></div>
+      <div class="login-badge">مسافر بلا حقيبة • PASSENGER WITH NO BAG</div>
+      <h2 id="loginTitle">شركة أسطول المعمورة للشحن</h2>
+      <p>بوابة الدخول السحابية — نظام إدارة الفواتير والرحلات</p>
+    </div>
+
+    <form class="login-body" id="loginForm" onsubmit="handleLogin(event)">
+      <div id="loginError" class="login-error"></div>
+      <div class="login-field">
+        <label for="loginUser">اسم المستخدم (User)</label>
+        <input type="text" id="loginUser" required autocomplete="username" placeholder="أدخل اسم المستخدم" />
+      </div>
+      <div class="login-field">
+        <label for="loginPass">كلمة المرور (Password)</label>
+        <div class="pass-wrap">
+          <input type="password" id="loginPass" required autocomplete="current-password" placeholder="أدخل كلمة المرور" />
+          <button type="button" class="pass-toggle" onclick="toggleLoginPassword()" title="إظهار / إخفاء كلمة المرور">👁️</button>
+        </div>
+      </div>
+      <div class="login-actions">
+        <button type="submit" class="login-submit"><span>🔐</span><span>تسجيل الدخول</span></button>
+        <button type="button" class="login-clear" onclick="clearLoginForm()"><span>🧹 مسح</span></button>
+        <button type="button" class="login-exit" onclick="exitLoginApp()" title="إنهاء التطبيق">
+          <span class="exit-ico-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>
+            </svg>
+          </span>
+          <span>إنهاء</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="login-foot">
+      <span>الحقول: <code>User</code> · <code>Password</code> · <code>rule</code></span>
+      <span>Supabase Cloud • almamoura-fleet</span>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <img id="headerBrandLogo" alt="شعار المعمورة" />
+    <div>
+      <h1>شركة أسطول المعمورة للشحن</h1>
+      <p>منظومة الفواتير والسائقين والتقارير والصلاحيات (Supabase Cloud)</p>
+    </div>
+  </div>
+  <div class="header-controls no-print">
+    <span class="sync-pill offline" id="cloudSyncBadge" onclick="syncFromCloud(true)" style="cursor:pointer;" title="اضغط للمزامنة الفورية">⏳ مزامنة...</span>
+    <button type="button" class="btn btn-accent btn-sidebar-toggle" id="btnQuickMenuToggle" onclick="toggleQuickMenu(event)">☰ القائمة</button>
+    <div class="role-box">
+      <label>User النشط:</label>
+      <strong id="activeUserBadge" style="color:#fef08a; font-weight:900;">-</strong>
+    </div>
+    <button type="button" class="btn btn-logout" onclick="logoutToLogin()">خروج</button>
+  </div>
+</header>
+
+<div class="quick-menu-popover no-print" id="quickMenuPopover" role="menu">
+  <button type="button" id="qm-dashboard" onclick="quickMenuGo('tab-dashboard')">📊 لوحة التحكم</button>
+  <button type="button" id="qm-invoices" onclick="quickMenuGo('tab-invoices')">🧾 الفواتير والحقائب</button>
+  <button type="button" id="qm-drivers" onclick="quickMenuGo('tab-drivers')">🚚 قاعدة بيانات السائقين</button>
+  <button type="button" id="qm-driver-status" onclick="quickMenuOpenStatus()">⚡ تحديث حالة سائق</button>
+  <button type="button" id="qm-driver-reports" onclick="quickMenuOpenDriverReports()">📋 تقارير السائقين</button>
+  <button type="button" id="qm-reports" onclick="quickMenuGo('tab-reports')">📑 التقارير والتصدير</button>
+  <button type="button" id="qm-users" onclick="quickMenuGo('tab-users')">🔐 إدارة المستخدمين والصلاحيات</button>
+</div>
+
+<div class="app-shell">
+  <aside class="sidebar" aria-label="قائمة التنقل الرئيسية">
+    <div class="sidebar-title"><span>القائمة الرئيسية</span><span>✦</span></div>
+    <button id="nav-dashboard" class="active" onclick="switchTab('tab-dashboard', this)">📊 لوحة التحكم</button>
+    <button id="nav-invoices" onclick="switchTab('tab-invoices', this)">🧾 الفواتير والحقائب</button>
+    <button id="nav-drivers" onclick="switchTab('tab-drivers', this)">🚚 قاعدة بيانات السائقين</button>
+    <button id="nav-driver-reports" class="nav-report-btn" onclick="openDriverReportsModal()">📋 تقارير السائقين</button>
+    <button id="nav-reports" onclick="switchTab('tab-reports', this)">📑 التقارير والتصدير</button>
+    <button id="nav-users" onclick="switchTab('tab-users', this)">🔐 إدارة المستخدمين والصلاحيات</button>
+    <div class="sidebar-footer"><div>الحقول المثبتة:</div><div><code>autoid</code> · <code>User</code> · <code>Password</code> · <code>rule</code></div></div>
+  </aside>
+
+  <main>
+    <section id="tab-dashboard" class="section active">
+      <div class="dash-hero">
+        <div class="section-heading">
+          <span class="section-icon icon-amber">📊</span>
+          <div>
+            <h2>لوحة التحكم — إحصاءات الرحلات والحقائب</h2>
+            <div style="font-size:0.84rem; color:#e2e8f0; margin-top:2px;">مسافر بلا حقيبة • شركة أسطول المعمورة للشحن</div>
+          </div>
+        </div>
+        <div class="meta">
+          <span class="dash-pill" id="dashTodayPill">التاريخ: -</span>
+          <span class="dash-pill" id="dashUserPill">User: -</span>
+          <button type="button" class="btn btn-success no-print" id="btnDashDriverReports" onclick="openDriverReportsModal()">📋 تقارير السائقين</button>
+          <button type="button" class="btn btn-accent no-print" id="btnDashNewInvoice" onclick="openNewInvoiceFromDashboard()">+ فاتورة جديدة</button>
+        </div>
+      </div>
+
+      <div class="dash-group">
+        <div class="dash-group-title"><span>إحصاء إجمالي</span><span class="tag">كل الفترات</span></div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card gold"><div class="kpi-num" id="kpiTotalTrips">0</div><div class="kpi-lbl">إجمالي الرحلات</div><div class="kpi-sub">عدد الفواتير المسجلة</div></div>
+          <div class="kpi-card sky"><div class="kpi-num" id="kpiTotalPax">0</div><div class="kpi-lbl">إجمالي الركاب</div><div class="kpi-sub">مجموع المسافرين</div></div>
+          <div class="kpi-card emerald"><div class="kpi-num" id="kpiTotalBags">0</div><div class="kpi-lbl">إجمالي الحقائب</div><div class="kpi-sub">مجموع القطع المنقولة</div></div>
+        </div>
+      </div>
+
+      <div class="dash-group">
+        <div class="dash-group-title"><span>رحلات اليوم</span><span class="tag" id="dashTodayTag">-</span></div>
+        <div class="kpi-grid-3">
+          <div class="kpi-card"><div class="kpi-num" id="kpiTodayTrips">0</div><div class="kpi-lbl">رحلات اليوم</div></div>
+          <div class="kpi-card sky"><div class="kpi-num" id="kpiTodayPax">0</div><div class="kpi-lbl">ركاب اليوم</div></div>
+          <div class="kpi-card emerald"><div class="kpi-num" id="kpiTodayBags">0</div><div class="kpi-lbl">حقائب اليوم</div></div>
+        </div>
+      </div>
+
+      <div class="dash-group">
+        <div class="dash-group-title"><span>رحلات جدة اليوم</span><span class="tag">جدة</span></div>
+        <div class="kpi-grid-4">
+          <div class="kpi-card emerald"><div class="kpi-num" id="kpiJedMakka">0</div><div class="kpi-lbl">رحلات طريق مكة</div></div>
+          <div class="kpi-card sky"><div class="kpi-num" id="kpiJedSwiss">0</div><div class="kpi-lbl">مسافر بلا حقيبة Swissport</div></div>
+          <div class="kpi-card violet"><div class="kpi-num" id="kpiJedSGS">0</div><div class="kpi-lbl">مسافر بلا حقيبة SGS</div></div>
+          <div class="kpi-card amber"><div class="kpi-num" id="kpiJedOther">0</div><div class="kpi-lbl">أخرى</div></div>
+        </div>
+      </div>
+
+      <div class="dash-group">
+        <div class="dash-group-title"><span>رحلات المدينة المنورة اليوم</span><span class="tag">المدينة المنورة</span></div>
+        <div class="kpi-grid-4">
+          <div class="kpi-card emerald"><div class="kpi-num" id="kpiMedMakka">0</div><div class="kpi-lbl">رحلات طريق مكة</div></div>
+          <div class="kpi-card sky"><div class="kpi-num" id="kpiMedSwiss">0</div><div class="kpi-lbl">مسافر بلا حقيبة Swissport</div></div>
+          <div class="kpi-card violet"><div class="kpi-num" id="kpiMedSGS">0</div><div class="kpi-lbl">مسافر بلا حقيبة SGS</div></div>
+          <div class="kpi-card amber"><div class="kpi-num" id="kpiMedOther">0</div><div class="kpi-lbl">أخرى</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>آخر 10 فواتير</h2>
+          <button type="button" class="btn btn-outline no-print" onclick="openInvoicesTab()">عرض كل الفواتير</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>السائق</th><th>الوجهة</th><th>الركاب</th><th>الحقائب</th><th class="no-print">فتح</th></tr></thead>
+            <tbody id="dashLast10Body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-invoices" class="section">
+      <div class="card" id="invoiceFormCard">
+        <div class="doc-banner">
+          <div class="doc-banner-logos">
+            <img id="invoiceCompanyLogo" alt="لوجو شركة أسطول المعمورة" />
+            <div class="section-heading">
+              <span class="section-icon icon-emerald">🧾</span>
+              <div>
+                <strong style="color:var(--primary); font-size:1.05rem;">إدخال أمر استلام وتسليم (فاتورة رحلة)</strong>
+                <div class="meta-sub">ترقيم تسلسلي 5 خانات (00001) • قفل تفاؤلي (version) لمنع تضارب التعديلات</div>
+              </div>
+            </div>
+          </div>
+          <div class="doc-banner-logos no-print">
+            <img id="invoiceServiceLogo" alt="شعار الخدمة" />
+            <button type="button" class="btn btn-home" onclick="goDashboard()">🏠 الرئيسية</button>
+            <button type="button" class="btn btn-warning" id="btnInvoiceGoDrivers" onclick="openDriversFromInvoice()">🚚 قاعدة بيانات السائقين</button>
+            <button type="button" class="btn btn-success" id="btnPrintInvoiceTop" onclick="printInvoiceSheet()">طباعة / حفظ PDF</button>
+            <label class="btn btn-outline" id="btnUploadLogoLabel" style="cursor:pointer;">
+              تحديث لوجو المعمورة
+              <input type="file" accept="image/*" hidden onchange="uploadLogo('almamoura', this)" />
+            </label>
+            <button type="button" class="btn btn-outline" id="btnResetLogos" onclick="resetSavedLogos()">إعادة ضبط الشعارات</button>
+          </div>
+        </div>
+
+        <div class="lookup-bar no-print">
+          <strong style="color:#065f46;">استعلام سريع برقم الفاتورة:</strong>
+          <input type="text" id="lookupInvoiceId" placeholder="مثال: 00001 أو 1" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupInvoiceByNumber();}" />
+          <button type="button" class="btn btn-primary" onclick="lookupInvoiceByNumber()">بحث عن فاتورة</button>
+          <button type="button" class="btn btn-success" id="btnPrintFoundInvoice" onclick="printFoundInvoice()">طباعة الفاتورة المبحوثة</button>
+        </div>
+
+        <div class="card-header">
+          <h2 id="invoiceFormTitle">إدخال فاتورة رحلة جديدة</h2>
+          <div class="header-actions no-print">
+            <span id="todayBadge" class="badge badge-ok"></span>
+            <span id="nextInvoiceBadge" class="badge badge-info">الفاتورة التالية: 00001</span>
+            <span id="invoiceVersionBadge" class="badge badge-out">النسخة: v1</span>
+            <button type="button" class="btn btn-home" onclick="goDashboard()">🏠 الرئيسية</button>
+            <button type="button" class="btn btn-outline" id="btnNewInvoiceForm" onclick="resetInvoiceForm()">فاتورة جديدة</button>
+          </div>
+        </div>
+
+        <div id="invoiceAlert" class="alert"></div>
+
+        <form id="invoiceForm" onsubmit="saveInvoice(event)" oninput="syncReceiptPreview()">
+          <input type="hidden" id="editInvoiceId" />
+
+          <div class="invoice-blocks">
+            <div class="inv-block">
+              <div class="inv-block-head">
+                <div class="inv-block-title"><span class="inv-block-num">1</span><span>بيانات الرحلة والوجهة</span></div>
+                <span class="inv-block-tag">مطابق لأعلى الفاتورة والعمود الجانبي</span>
+              </div>
+              <div class="grid">
+                <div class="field"><label>رقم الرحلة (trip)</label><input type="text" id="trip" required placeholder="مثال: SV-5803" /></div>
+                <div class="field"><label>تاريخ الرحلة (آلي - تاريخ اليوم)</label><input type="date" id="tripdate" readonly /></div>
+                <div class="field"><label>الجنسية (Country)</label><input type="text" id="Country" required placeholder="مثال: بنجلاديش / مصر" /></div>
+                <div class="field"><label>مطار القدوم (airportcode)</label><input type="text" id="airportcode" placeholder="DAC / JED / MED" /></div>
+                <div class="field">
+                  <label>جهة القدوم (إجباري للتقارير)</label>
+                  <select id="destinationfrom" required onchange="syncReceiptPreview()">
+                    <option value="">-- اختر جهة القدوم --</option>
+                    <option value="جدة">جدة</option>
+                    <option value="المدينة المنورة">المدينة المنورة</option>
+                  </select>
+                </div>
+                <div class="field"><label>نقطة الانطلاق (destinationfrom2)</label><input type="text" id="destinationfrom2" required placeholder="مثال: صالة الحجاج - بوابة 4" /></div>
+                <div class="field"><label>متجه إلى (destinationto)</label><input type="text" id="destinationto" required placeholder="مكة المكرمة / المدينة المنورة" /></div>
+                <div class="field"><label>عدد الركاب (passengerscount)</label><input type="number" id="passengerscount" min="0" value="0" required /></div>
+                <div class="field"><label>ساعة المغادرة (تاريخ اليوم + ساعة التحرير آليًا)</label><input type="text" id="leavingtime" readonly /></div>
+              </div>
+            </div>
+
+            <div class="inv-block block-service">
+              <div class="inv-block-head">
+                <div class="inv-block-title"><span class="inv-block-num">2</span><span>تصنيف الخدمة ومقدم الخدمة</span></div>
+                <span class="inv-block-tag">يربط شعار الخدمة تلقائيًا</span>
+              </div>
+              <div class="grid">
+                <div class="field">
+                  <label>تصنيف الخدمة (Check1)</label>
+                  <select id="Check1" required onchange="syncInvoiceServiceLogo(); syncReceiptPreview();">
+                    <option value="1">طريق مكة</option>
+                    <option value="2">Swissport</option>
+                    <option value="4">SGS</option>
+                    <option value="3">أخرى</option>
+                  </select>
+                </div>
+                <div class="field"><label>مقدم الخدمة (sprovider)</label><input type="text" id="sprovider" placeholder="اسم الشركة أو الوكيل" /></div>
+                <div class="field"><label>هاتف مقدم الخدمة</label><input type="text" id="sproviderphone" placeholder="05xxxxxxxx" /></div>
+              </div>
+            </div>
+
+            <div class="inv-block block-driver">
+              <div class="inv-block-head">
+                <div class="inv-block-title"><span class="inv-block-num">3</span><span>السائق والمركبة</span></div>
+                <div class="header-actions no-print">
+                  <span class="inv-block-tag">يُقبل فقط من حالته «متاح»</span>
+                  <button type="button" class="btn btn-accent" id="btnQuickDriverStatus" onclick="openQuickStatusFromInvoice()">⚡ تحديث حالة سائق</button>
+                  <button type="button" class="btn btn-outline" id="btnBlockGoDrivers" onclick="openDriversFromInvoice()">🚚 قاعدة بيانات السائقين</button>
+                </div>
+              </div>
+              <div class="grid">
+                <div class="field"><label>السائق (driver)</label><select id="driverSelect" onchange="fillDriverInfo(); syncReceiptPreview();" required></select></div>
+                <div class="field"><label>جوال السائق (آلي)</label><input type="text" id="driverphone" readonly /></div>
+                <div class="field"><label>رقم اللوحة (آلي)</label><input type="text" id="carplate" readonly /></div>
+              </div>
+            </div>
+
+            <div class="inv-block block-locks">
+              <div class="inv-block-head">
+                <div class="inv-block-title"><span class="inv-block-num">4</span><span>أقفال السيارة ومندوب البعثة</span></div>
+                <span class="inv-block-tag">إدخال يدوي لمحرر الفاتورة</span>
+              </div>
+              <div class="grid">
+                <div class="field"><label>قفل 1 (lock1)</label><input type="text" id="lock1" /></div>
+                <div class="field"><label>قفل 2 (lock2)</label><input type="text" id="lock2" /></div>
+                <div class="field"><label>قفل 3 (lock3)</label><input type="text" id="lock3" /></div>
+                <div class="field"><label>ملاحظات القفل (locknotes)</label><input type="text" id="locknotes" /></div>
+              </div>
+              <div class="inv-sub-divider">
+                <span class="inv-sub-label">بيانات مندوب البعثة (تظهر في خانة التوقيع أسفل الفاتورة)</span>
+                <div class="grid">
+                  <div class="field"><label>اسم مندوب البعثة</label><input type="text" id="missionRepName" placeholder="اسم مندوب البعثة" /></div>
+                  <div class="field"><label>جوال مندوب البعثة</label><input type="text" id="missionRepPhone" placeholder="05xxxxxxxx" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inv-block block-bags">
+              <div class="inv-block-head">
+                <div class="inv-block-title"><span class="inv-block-num">5</span><span>تفاصيل الحقائب والفنادق (invoicessub)</span></div>
+                <button type="button" class="btn btn-accent no-print" onclick="addBagRow()">+ إضافة سطر حقائب</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>عدد القطع</th><th>اللون</th><th>اسم الفندق</th><th class="no-print">حذف</th></tr></thead>
+                  <tbody id="bagsTableBody"></tbody>
+                </table>
+              </div>
+              <div class="bags-total-bar">
+                <div class="field"><label>إجمالي الشنط (totalbags - آلي)</label><input type="number" id="totalbags" value="0" readonly /></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="invoice-footer">
+            <div>محرر الفاتورة: <strong id="invoiceCreatedByDisplay">nagy</strong></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+              <button type="button" class="btn btn-home" onclick="goDashboard()">🏠 الرئيسية</button>
+              <button type="button" class="btn btn-warning" onclick="openDriversFromInvoice()">🚚 قاعدة بيانات السائقين</button>
+              <button type="button" class="btn btn-success" id="btnPrintInvoiceFooter" onclick="printInvoiceSheet()">طباعة / حفظ PDF</button>
+              <button type="submit" class="btn btn-primary" id="btnSaveInvoice">حفظ وتسجيل وقت المغادرة آليًا</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" id="receiptPreviewCard">
+        <div class="card-header no-print">
+          <div class="section-heading"><span class="section-icon icon-emerald">📄</span><h2>معاينة الفاتورة الرسمية (عربي يمين / إنجليزي يسار)</h2></div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-home" onclick="goDashboard()">🏠 الرئيسية</button>
+            <button type="button" class="btn btn-success" onclick="printInvoiceSheet()">طباعة / حفظ PDF</button>
+          </div>
+        </div>
+        <div class="receipt-sheet" id="receiptSheet">
+          <div class="receipt-top">
+            <img id="rcptCompanyLogo" alt="شعار شركة المعمورة" />
+            <div class="receipt-company">
+              <h3>شركة أسطول المعمورة للشحن</h3>
+              <div class="en">AL MAMORAH FLEET COMPANY FOR SHIPPING</div>
+              <div class="receipt-order-sub"><span>أمر إستلام وتسليم</span><span class="en">RECIPT ORDER</span><span class="num" id="rcptOrderNo">00001</span></div>
+            </div>
+            <img id="rcptServiceLogo" alt="شعار الخدمة المختارة" />
+          </div>
+          <div class="receipt-meta">
+            <div class="meta-panel en-panel">
+              <div class="meta-row"><span>Flight No:</span><span class="meta-center" id="rcptFlightEn">-</span></div>
+              <div class="meta-row"><span>Flight Date:</span><strong id="rcptDateEn">-</strong></div>
+              <div class="meta-row"><span>Nationality:</span><strong id="rcptCountryEn">-</strong></div>
+              <div class="meta-row"><span>Arrival Airport:</span><strong id="rcptAirportEn">-</strong></div>
+            </div>
+            <div class="meta-panel ar-panel">
+              <div class="meta-row"><span>رقم الرحلة:</span><span class="meta-center" id="rcptFlightAr">-</span></div>
+              <div class="meta-row"><span>تاريخ الرحلة:</span><strong id="rcptDateAr">-</strong></div>
+              <div class="meta-row"><span>الجنسية:</span><strong id="rcptCountryAr">-</strong></div>
+              <div class="meta-row"><span>مطار القدوم:</span><strong id="rcptAirportAr">-</strong></div>
+            </div>
+          </div>
+          <div class="receipt-body">
+            <div class="side-summary">
+              <div class="side-item"><div class="side-row-top"><span class="en-lbl">Arrival City</span><span class="ar-lbl">جهة القدوم</span></div><span class="val" id="rcptArrivalCity">-</span><div class="side-sub-origin"><strong>نقطة الانطلاق:</strong> <span id="rcptOriginPoint">-</span></div></div>
+              <div class="side-item"><div class="side-row-top"><span class="en-lbl">Heading Towards</span><span class="ar-lbl">متجه إلى</span></div><span class="val" id="rcptDestTo">-</span></div>
+              <div class="side-item"><div class="side-row-top"><span class="en-lbl">Passengers</span><span class="ar-lbl">عدد الركاب</span></div><span class="val" id="rcptPax">0</span></div>
+              <div class="side-item"><div class="side-row-top"><span class="en-lbl">Departure Time</span><span class="ar-lbl">ساعة المغادرة</span></div><span class="val" id="rcptTime">-</span></div>
+              <div class="side-item"><div class="side-row-top"><span class="en-lbl">Total Bags</span><span class="ar-lbl">إجمالي الشنط</span></div><span class="val" id="rcptBags">0</span></div>
+            </div>
+            <div class="receipt-main-col">
+              <table class="receipt-table">
+                <thead><tr><th style="width:15%;">عدد القطع<span class="th-en">Number of pieces</span></th><th style="width:17%;">اللون<span class="th-en">Color</span></th><th>الفندق<span class="th-en">HOTEL NAME</span></th><th style="width:26%;">توقيع المستلم في جهة الوصول<span class="th-en">Recipient's signature</span></th></tr></thead>
+                <tbody id="rcptBagsBody"></tbody>
+              </table>
+              <div class="receipt-extra">
+                <div><strong>أرقام الأقفال:</strong><div id="rcptLocks" style="margin-top:4px; font-weight:700;">-</div><div id="rcptLockNotes" style="color:var(--muted); font-size:0.8rem;"></div></div>
+                <div><strong>مقدم الخدمة:</strong><div id="rcptProvider" style="margin-top:4px; font-weight:700;">-</div><div id="rcptProviderPhone" style="color:var(--muted); font-size:0.8rem;"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="receipt-declaration">
+            <div>أقر أنا السائق: <strong id="rcptDriverName">....................</strong> بأنني قد استلمت العفش المذكور أعلاه وأتعهد بإيصاله إلى الوجهة المطلوبة.</div>
+            <div class="sig-grid">
+              <div class="sig-box"><div>جوال السائق: <strong id="rcptDriverPhone">-</strong></div><div>رقم اللوحة: <strong id="rcptCarPlate">-</strong></div><div class="sig-line">توقيع السائق: ______________________</div></div>
+              <div class="sig-box"><div>اسم مندوب البعثة: <strong id="rcptMissionRepName">....................</strong></div><div>رقم الجوال: <strong id="rcptMissionRepPhone">-</strong></div><div class="sig-line">توقيع مندوب البعثة: ______________________</div></div>
+            </div>
+          </div>
+          <div class="service-checks">
+            <div class="chk-card" id="chkMakka"><span>طريق مكة / Mecca Route</span><span class="chk-box" id="markMakka"></span></div>
+            <div class="chk-card" id="chkSwiss"><span>Swissport</span><span class="chk-box" id="markSwiss"></span></div>
+            <div class="chk-card" id="chkSGS"><span>SGS</span><span class="chk-box" id="markSGS"></span></div>
+            <div class="chk-card" id="chkOther"><span>أخرى / Other</span><span class="chk-box" id="markOther"></span></div>
+          </div>
+          <div class="receipt-editor-footer"><div>محرر الفاتورة: <strong id="rcptCreatedBy">nagy</strong></div><div>تاريخ التحرير: <strong id="rcptSigDate">-</strong></div></div>
+        </div>
+      </div>
+
+      <div class="card" id="invoicesListCard">
+        <div class="card-header">
+          <h2>سجل الفواتير المسجلة</h2>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-home" onclick="goDashboard()">🏠 الرئيسية</button>
+            <input type="text" id="invoiceSearch" placeholder="بحث بالرقم، الرحلة، الجنسية، جهة القدوم، السائق، أو القفل..." onkeyup="renderInvoices()" style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; width:290px;" />
+          </div>
+        </div>
+
+        <div class="deleted-notice-banner" id="deletedInvoicesSummary">
+          ملحوظة عدم إعادة استخدام الأرقام: لا توجد فواتير محذوفة حتى الآن.
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>رقم</th><th>النسخة</th><th>الرحلة</th><th>التاريخ</th><th>جهة القدوم</th><th>نقطة الانطلاق</th><th>الجنسية</th><th>مطار القدوم</th><th>الخدمة</th><th>السائق</th><th>وقت المغادرة</th><th>الحقائب</th><th>الأقفال</th><th>ملاحظات القفل</th><th>المحرر</th><th class="no-print">إجراءات</th></tr></thead>
+            <tbody id="invoicesListBody"></tbody>
+          </table>
+        </div>
+
+        <div class="deleted-log-box">
+          <div class="deleted-log-title">🗑️ ملحوظات الفواتير المحذوفة (أرقام ملغاة لا تُعاد ولا تُرحّل)</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>رقم الفاتورة المحذوفة</th><th>الرحلة</th><th>التاريخ الأصلي</th><th>السائق</th><th>الحقائب</th><th>الملحوظة</th><th>حذف بواسطة</th><th>وقت الحذف</th></tr></thead>
+              <tbody id="deletedInvoicesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-drivers" class="section">
+      <div class="card no-print" id="driversFormCard">
+        <div class="card-header">
+          <div class="section-heading">
+            <span class="section-icon icon-amber">🚚</span>
+            <div><h2>قاعدة بيانات السائقين</h2><div class="meta-sub">ترقيم تلقائي + منع التكرار + تحديث الحالة + تقارير موحدة</div></div>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-success" onclick="openInvoicesTab()">↩ العودة للفواتير</button>
+            <button type="button" class="btn btn-home" onclick="goDashboard()">🏠 الرئيسية</button>
+            <input type="text" id="driverSearchInput" placeholder="بحث برقم (م) أو اسم السائق..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchDriverRecord();}" style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; width:220px; font-weight:700;" />
+            <button type="button" class="btn btn-warning" onclick="searchDriverRecord()">بحث</button>
+          </div>
+        </div>
+        <div id="driverAlert" class="alert"></div>
+        <div class="grid">
+          <div class="field"><label>م (ترقيم تلقائي)</label><input type="number" id="drvId" readonly /></div>
+          <div class="field"><label>اسم السائق</label><input type="text" id="drvName" required placeholder="الاسم الثلاثي / الرباعي" /></div>
+          <div class="field"><label>رقم الهاتف</label><input type="text" id="drvPhone" required placeholder="05xxxxxxxx" /></div>
+          <div class="field"><label>رقم السيارة</label><input type="text" id="drvCar" required placeholder="مثال: أ س ح 3145" /></div>
+          <div class="field"><label>الفرع</label><select id="drvSub" required><option value="جدة">جدة</option><option value="المدينة المنورة">المدينة المنورة</option></select></div>
+          <div class="field"><label>حالة السائق</label><select id="drvStatus"><option value="داخل الموقع">داخل الموقع</option><option value="خارج الموقع">خارج الموقع</option><option value="متاح">متاح</option><option value="في رحلة">في رحلة</option><option value="إجازة">إجازة</option><option value="صيانة">صيانة</option></select></div>
+          <div class="field" style="justify-content:flex-end;"><label style="display:flex; align-items:center; gap:6px; cursor:pointer; padding:8px 0;"><input type="checkbox" id="drvActive" checked /> نشط</label></div>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-primary" id="btnDriverNew" onclick="newDriverForm()">جديد</button>
+          <button type="button" class="btn btn-success" id="btnDriverSave" onclick="saveDriverRecord()">حفظ</button>
+          <button type="button" class="btn btn-outline" id="btnDriverEdit" onclick="focusDriverForEdit()">تعديل</button>
+          <button type="button" class="btn btn-danger" id="btnDriverDelete" onclick="deleteDriverRecord()">حذف</button>
+          <button type="button" class="btn btn-warning" id="btnDriverStatus" onclick="openStatusModal()">تحديث حالة سائق</button>
+          <button type="button" class="btn btn-accent" onclick="openDriverReportsModal(document.getElementById('drvName').value.trim(), document.getElementById('drvSub').value)">📋 تقارير السائقين (الموحدة)</button>
+        </div>
+
+        <div id="statusUpdatePanel" style="display:none; margin-top:14px; padding:14px; border-radius:10px; background:#fffbeb; border:1.5px solid var(--warning);">
+          <strong style="color:#92400e; display:block; margin-bottom:10px;">تحديث حالة سائق:</strong>
+          <div class="grid">
+            <div class="field"><label>السائق</label><select id="statusDriverSelect" onchange="syncStatusPanelDriver()"></select></div>
+            <div class="field"><label>الحالة الجديدة</label><select id="statusNewValue"><option value="داخل الموقع">داخل الموقع</option><option value="خارج الموقع">خارج الموقع</option><option value="متاح">متاح</option><option value="في رحلة">في رحلة</option><option value="إجازة">إجازة</option><option value="صيانة">صيانة</option></select></div>
+            <div class="field" style="justify-content:flex-end; flex-direction:row; gap:8px; align-items:flex-end;">
+              <button type="button" class="btn btn-success" onclick="saveDriverStatusUpdate()">حفظ الحالة</button>
+              <button type="button" class="btn btn-outline" onclick="document.getElementById('statusUpdatePanel').style.display='none'">إغلاق</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="driver-reports-box">
+          <div class="field"><label>تقرير سائق (باسم السائق)</label><select id="reportSingleDriverSelect"></select></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-primary" onclick="renderSingleDriverReport()">تقرير سائق</button></div>
+          <div class="field"><label>تقرير جميع السائقين (حسب الفرع)</label><select id="reportAllDriversBranch"><option value="الكل">الكل</option><option value="جدة">جدة</option><option value="المدينة المنورة">المدينة المنورة</option></select></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-accent" onclick="renderAllDriversReport()">تقرير جميع السائقين</button></div>
+        </div>
+      </div>
+
+      <div class="card" id="driversListCard">
+        <div class="card-header">
+          <h2>قائمة السائقين</h2>
+          <div class="header-actions no-print">
+            <button type="button" class="btn btn-home" onclick="goDashboard()">🏠 الرئيسية</button>
+            <button type="button" class="btn btn-accent" onclick="printDriverReportOnly()">طباعة تقرير جميع السائقين</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>م</th><th>اسم السائق</th><th>رقم الهاتف</th><th>رقم السيارة</th><th>الفرع</th><th>حالة السائق</th><th>نشط</th><th class="no-print">اختيار</th></tr></thead>
+            <tbody id="driversTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-reports" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="section-heading"><span class="section-icon icon-violet">📑</span><div><h2>مركز التقارير</h2><div class="meta-sub">تقارير الجنسيات والخدمات + فتح تقارير السائقين الموحدة</div></div></div>
+          <div class="no-print header-actions">
+            <button type="button" class="btn btn-home" onclick="goDashboard()">🏠 الرئيسية</button>
+            <button type="button" class="btn btn-primary" id="btnRepNationality" onclick="showReport('nationality')">1. تقرير الجنسيات</button>
+            <button type="button" class="btn btn-outline" id="btnRepMakka" onclick="showReport('makka')">طريق مكة</button>
+            <button type="button" class="btn btn-outline" id="btnRepSwissport" onclick="showReport('swissport')">Swissport</button>
+            <button type="button" class="btn btn-outline" id="btnRepSGS" onclick="showReport('sgs')">SGS</button>
+            <button type="button" class="btn btn-outline" id="btnRepOther" onclick="showReport('other')">أخرى</button>
+            <button type="button" class="btn btn-accent" id="btnRepDrivers" onclick="openDriverReportsModal()">📋 تقارير السائقين</button>
+          </div>
+        </div>
+
+        <div class="report-filter-bar no-print" id="adminReportFilterBar">
+          <label for="reportDestinationFilter" style="font-weight:700; color:var(--primary);">تصفية التقرير حسب جهة القدوم:</label>
+          <select id="reportDestinationFilter" onchange="showReport(activeReport)">
+            <option value="الكل">الكل (جدة + المدينة المنورة)</option>
+            <option value="جدة">جدة فقط</option>
+            <option value="المدينة المنورة">المدينة المنورة فقط</option>
+          </select>
+        </div>
+
+        <div class="logo-strip no-print" id="reportLogoStrip">
+          <div class="logo-chip"><img id="chipMakka" alt="طريق مكة" /><span>طريق مكة</span><label style="color:var(--primary); text-decoration:underline; cursor:pointer;">رفع<input type="file" accept="image/*" hidden onchange="uploadLogo('makka', this)" /></label></div>
+          <div class="logo-chip"><img id="chipSwiss" alt="Swissport" /><span>Swissport</span><label style="color:var(--primary); text-decoration:underline; cursor:pointer;">رفع<input type="file" accept="image/*" hidden onchange="uploadLogo('swissport', this)" /></label></div>
+          <div class="logo-chip"><img id="chipSGS" alt="SGS" /><span>SGS</span><label style="color:var(--primary); text-decoration:underline; cursor:pointer;">رفع<input type="file" accept="image/*" hidden onchange="uploadLogo('sgs', this)" /></label></div>
+          <div class="logo-chip"><img id="chipOther" alt="أخرى" /><span>أخرى</span><label style="color:var(--primary); text-decoration:underline; cursor:pointer;">رفع<input type="file" accept="image/*" hidden onchange="uploadLogo('other', this)" /></label></div>
+        </div>
+
+        <div class="report-sheet-header" id="reportBanner">
+          <div class="report-header-grid">
+            <img id="reportRightLogoImg" class="report-side-logo" alt="شعار المعمورة" />
+            <div class="report-center-title"><h2 id="currentReportTitle"></h2><div class="sub" id="currentReportSubtitle"></div></div>
+            <img id="reportLeftLogoImg" class="report-side-logo" alt="شعار الخدمة" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:12px;" class="no-print">
+          <button type="button" class="btn btn-success" id="btnExportRepCsv" onclick="exportCurrentReportCSV()">تصدير Excel (CSV)</button>
+          <button type="button" class="btn btn-outline" id="btnPrintRep" onclick="printCenterReport()">طباعة / PDF</button>
+        </div>
+
+        <div id="reportPermissionNote" class="alert error"></div>
+        <div class="table-wrap" id="reportContainer"></div>
+      </div>
+    </section>
+
+    <section id="tab-users" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="section-heading"><span class="section-icon icon-sky">🔐</span><div><h2>إدارة المستخدمين والصلاحيات</h2><div class="meta-sub">تثبيت أسماء الحقول: autoid · User · Password · rule</div></div></div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-home" onclick="goDashboard()">🏠 الرئيسية</button>
+            <input type="number" id="userSearchId" placeholder="بحث بـ autoid..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchUserById();}" style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; width:150px; font-weight:700;" />
+            <button type="button" class="btn btn-warning" onclick="searchUserById()">بحث بـ autoid</button>
+          </div>
+        </div>
+        <div id="userAlert" class="alert"></div>
+        <div class="grid">
+          <div class="field"><label>autoid</label><input type="number" id="usrId" readonly /></div>
+          <div class="field"><label>User</label><input type="text" id="usrName" required placeholder="مثال: nagy" /></div>
+          <div class="field"><label>Password</label><input type="text" id="usrPass" required placeholder="Password" /></div>
+          <div class="field"><label>rule</label><select id="usrRule" onchange="applyRolePreset()"><option value="مدير">مدير</option><option value="مشرف">مشرف</option><option value="موظف">موظف</option></select></div>
+          <div class="field"><label>الفرع</label><select id="usrBranch"><option value="الكل">الكل (جدة + المدينة)</option><option value="جدة">جدة</option><option value="المدينة المنورة">المدينة المنورة</option></select></div>
+        </div>
+        <div class="perms-panel">
+          <div class="perms-header">
+            <strong>صلاحيات المستخدم (معرّبة مع تثبيت أسماء الحقول)</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" onclick="setAllPermissions(true)">تحديد الكل</button>
+              <button type="button" class="btn btn-outline" onclick="setAllPermissions(false)">إلغاء الكل</button>
+              <button type="button" class="btn btn-accent" onclick="applyRolePreset()">تطبيق قالب rule</button>
+            </div>
+          </div>
+          <div class="perms-grid" id="permsGrid"></div>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-primary" onclick="newUserForm()">جديد</button>
+          <button type="button" class="btn btn-success" onclick="saveUserRecord()">حفظ</button>
+          <button type="button" class="btn btn-outline" onclick="focusUserForEdit()">تعديل</button>
+          <button type="button" class="btn btn-danger" onclick="deleteUserRecord()">حذف</button>
+          <button type="button" class="btn btn-accent" onclick="activateSelectedUser()">تفعيل كـ User الحالي</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>قائمة المستخدمين (autoid / User / Password / rule)</h2><button type="button" class="btn btn-home no-print" onclick="goDashboard()">🏠 الرئيسية</button></div>
+        <div class="table-wrap"><table><thead><tr><th>autoid</th><th>User</th><th>Password</th><th>rule</th><th>الفرع</th><th>الصلاحيات</th><th>إجراءات</th></tr></thead><tbody id="usersTableBody"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="reports-modal" id="driverReportsModal" role="dialog" aria-modal="true" aria-labelledby="modalReportsTitle">
+  <div class="reports-modal-card">
+    <div class="reports-modal-top no-print">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img id="modalBrandLogo" alt="شعار المعمورة" style="height:46px; width:82px; object-fit:contain; background:#fff; padding:4px; border-radius:8px; border:2px solid var(--accent-bright);" />
+        <div>
+          <h2 id="modalReportsTitle">📋 تقارير السائقين — شركة أسطول المعمورة للشحن</h2>
+          <div id="modalSessionInfo" style="font-size:0.8rem; color:#e0f2fe;">تصفية واستخراج وتصدير مباشر من النظام</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success" id="btnModalExportCsv" onclick="exportModalDriverReportCSV()">📊 تصدير Excel (CSV)</button>
+        <button type="button" class="btn btn-accent" id="btnModalPrint" onclick="printModalDriverReport()">🖨️ طباعة / PDF</button>
+        <button type="button" class="btn btn-danger" onclick="closeDriverReportsModal()">✖ إغلاق</button>
+      </div>
+    </div>
+
+    <div class="reports-modal-body">
+      <div class="kpi-grid-4 no-print">
+        <div class="kpi-card"><div class="kpi-num" id="modalKpiDrivers">0</div><div class="kpi-lbl">السائقون المطابقون</div></div>
+        <div class="kpi-card emerald"><div class="kpi-num" id="modalKpiAvail">0</div><div class="kpi-lbl">متاح / داخل الموقع</div></div>
+        <div class="kpi-card amber"><div class="kpi-num" id="modalKpiTrips">0</div><div class="kpi-lbl">مجموع الرحلات</div></div>
+        <div class="kpi-card violet"><div class="kpi-num" id="modalKpiBags">0</div><div class="kpi-lbl">مجموع الحقائب</div></div>
+      </div>
+
+      <div class="card no-print" style="margin-bottom:0;">
+        <div class="card-header">
+          <h2>🎛️ معايير التصفية</h2>
+          <button type="button" class="btn btn-outline" onclick="resetModalFilters()">إعادة ضبط</button>
+        </div>
+        <div class="modal-filters-grid">
+          <div class="field"><label for="modalReportMode">نوع التقرير</label><select id="modalReportMode" onchange="renderModalDriverReport()"><option value="all">جميع السائقين</option><option value="single">سائق فردي</option></select></div>
+          <div class="field"><label for="modalDriverSelect">السائق</label><select id="modalDriverSelect" onchange="renderModalDriverReport()"></select></div>
+          <div class="field"><label for="modalBranchFilter">الفرع</label><select id="modalBranchFilter" onchange="renderModalDriverReport()"><option value="الكل">الكل</option><option value="جدة">جدة</option><option value="المدينة المنورة">المدينة المنورة</option></select></div>
+          <div class="field"><label for="modalStatusFilter">الحالة</label><select id="modalStatusFilter" onchange="renderModalDriverReport()"><option value="الكل">الكل</option><option value="متاح">متاح</option><option value="داخل الموقع">داخل الموقع</option><option value="خارج الموقع">خارج الموقع</option><option value="في رحلة">في رحلة</option><option value="إجازة">إجازة</option><option value="صيانة">صيانة</option></select></div>
+          <div class="field"><label for="modalServiceFilter">الخدمة</label><select id="modalServiceFilter" onchange="renderModalDriverReport()"><option value="الكل">الكل</option><option value="1">طريق مكة</option><option value="2">Swissport</option><option value="4">SGS</option><option value="3">أخرى</option></select></div>
+          <div class="field"><label for="modalDateFrom">من تاريخ</label><input type="date" id="modalDateFrom" onchange="renderModalDriverReport()" /></div>
+          <div class="field"><label for="modalDateTo">إلى تاريخ</label><input type="date" id="modalDateTo" onchange="renderModalDriverReport()" /></div>
+          <div class="field"><label for="modalSearchInput">بحث سريع</label><input type="text" id="modalSearchInput" placeholder="اسم، جوال، لوحة، فاتورة..." oninput="renderModalDriverReport()" /></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="report-sheet-header">
+          <div class="report-header-grid">
+            <img id="modalSheetRightLogo" class="report-side-logo" alt="شعار المعمورة" />
+            <div class="report-center-title"><h2 id="modalSheetTitle">تقرير السائقين</h2><div class="sub" id="modalSheetSub">-</div></div>
+            <img id="modalSheetLeftLogo" class="report-side-logo" alt="شعار الخدمة" />
+          </div>
+          <div class="driver-info-grid" id="modalSingleMetaGrid" style="display:none;">
+            <div class="driver-info-cell"><span class="lbl">الفرع</span><span class="val" id="modalMetaBranch">-</span></div>
+            <div class="driver-info-cell"><span class="lbl">رقم السيارة</span><span class="val" id="modalMetaCar">-</span></div>
+            <div class="driver-info-cell"><span class="lbl">الحالة</span><span class="val" id="modalMetaStatus">-</span></div>
+            <div class="driver-info-cell"><span class="lbl">رقم الجوال</span><span class="val" id="modalMetaPhone">-</span></div>
+          </div>
+        </div>
+        <div class="table-wrap" id="modalReportTableWrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://tsintpkcrfbhbhfeyuph.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_ZLbSOfTWTS2gfDgWFI2vVg_GNfylqYA';
+  let cloudOnline = false;
+  let isSyncing = false;
+  let editingInvoiceVersion = 1;
+
+  function setCloudBadge(ok, label) {
+    cloudOnline = ok;
+    const el = document.getElementById('cloudSyncBadge');
+    if (!el) return;
+    el.classList.toggle('offline', !ok);
+    el.textContent = label || (ok ? '☁️ سحابي متصل' : '⚠️ غير متصل بالسحابة — اضغط لإعادة المحاولة');
+  }
+
+  async function sbRest(path, options = {}) {
+    const headers = {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    };
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...options, headers });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      throw new Error(`Supabase ${res.status}: ${txt}`);
+    }
+    if (res.status === 204) return null;
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  }
+
+  const PERMISSION_DEFS = [
+    { key: 'allowadd', ar: 'إضافة فواتير', code: 'allowadd' },
+    { key: 'allowedit', ar: 'تعديل فواتير', code: 'allowedit' },
+    { key: 'allowdel', ar: 'حذف فواتير', code: 'allowdel' },
+    { key: 'allowreport', ar: 'عرض التقارير', code: 'allowreport' },
+    { key: 'allowdriver', ar: 'إدارة السائقين', code: 'allowdriver' },
+    { key: 'allowusers', ar: 'إدارة المستخدمين', code: 'allowusers' },
+    { key: 'allowdashboard', ar: 'لوحة التحكم (المدير فقط)', code: 'allowdashboard' },
+    { key: 'allowexport', ar: 'تصدير وطباعة PDF', code: 'allowexport' },
+    { key: 'alloweditold', ar: 'تعديل فواتير سابقة', code: 'alloweditold' },
+    { key: 'allowdriverstatus', ar: 'تحديث حالة سائق', code: 'allowdriverstatus' },
+    { key: 'allowlogos', ar: 'إدارة الشعارات', code: 'allowlogos' }
+  ];
+
+  const ROLE_PRESETS = {
+    'مدير': { allowadd: true, allowedit: true, allowdel: true, allowreport: true, allowdriver: true, allowusers: true, allowdashboard: true, allowexport: true, alloweditold: true, allowdriverstatus: true, allowlogos: true },
+    'مشرف': { allowadd: true, allowedit: true, allowdel: false, allowreport: true, allowdriver: true, allowusers: false, allowdashboard: false, allowexport: true, alloweditold: false, allowdriverstatus: true, allowlogos: false },
+    'موظف': { allowadd: true, allowedit: false, allowdel: false, allowreport: false, allowdriver: true, allowusers: false, allowdashboard: false, allowexport: true, alloweditold: false, allowdriverstatus: true, allowlogos: false }
+  };
+
+  const USERS_STORAGE_KEY = 'almamoura_users_v1';
+  const ACTIVE_USER_STORAGE_KEY = 'almamoura_active_autoid_v1';
+  const INVOICE_SEQ_KEY = 'almamoura_invoice_seq_v1';
+  const DELETED_INVOICES_KEY = 'almamoura_deleted_invoices_v1';
+
+  const DEFAULT_USERS = [
+    { autoid: 1, User: 'nagy', Password: '123', rule: 'مدير', branch: 'الكل', perms: { ...ROLE_PRESETS['مدير'] } },
+    { autoid: 2, User: 'supervisor1', Password: '123', rule: 'مشرف', branch: 'جدة', perms: { ...ROLE_PRESETS['مشرف'] } },
+    { autoid: 3, User: 'mhmd', Password: '123', rule: 'موظف', branch: 'المدينة المنورة', perms: { ...ROLE_PRESETS['موظف'] } }
+  ];
+
+  function normalizeUserRecord(raw) {
+    const rule = ROLE_PRESETS[raw && raw.rule] ? raw.rule : 'موظف';
+    const basePerms = { ...ROLE_PRESETS[rule] };
+    const merged = { ...basePerms, ...(raw && raw.perms ? raw.perms : {}) };
+    if (rule !== 'مدير') merged.allowdashboard = false;
+    if (rule === 'مشرف' || rule === 'موظف') {
+      merged.allowdriver = true;
+      merged.allowdriverstatus = true;
+      merged.allowexport = true;
+    }
+    return {
+      autoid: Number(raw && raw.autoid) || 1,
+      User: String((raw && raw.User) || '').trim(),
+      Password: String((raw && raw.Password) || ''),
+      rule,
+      branch: (raw && raw.branch) || 'الكل',
+      perms: merged
+    };
+  }
+
+  function loadUsers() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || 'null');
+      if (Array.isArray(saved) && saved.length) return saved.map(normalizeUserRecord);
+    } catch {}
+    return DEFAULT_USERS.map(normalizeUserRecord);
+  }
+
+  function saveUsersToStorage() {
+    try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users)); } catch {}
+  }
+
+  let users = loadUsers();
+  let activeAutoid = Number(localStorage.getItem(ACTIVE_USER_STORAGE_KEY)) || 1;
+  let isAuthenticated = false;
+
+  function getActiveUser() { return users.find(u => Number(u.autoid) === Number(activeAutoid)) || users[0]; }
+  function isManagerUser() { const u = getActiveUser(); return Boolean(u && u.rule === 'مدير'); }
+  function hasPerm(permKey) {
+    const u = getActiveUser();
+    if (!u || !u.perms) return false;
+    if (permKey === 'allowdashboard') return u.rule === 'مدير' && Boolean(u.perms.allowdashboard);
+    if (permKey === 'allowexport' && (u.rule === 'موظف' || u.rule === 'مشرف')) return true;
+    return Boolean(u.perms[permKey]);
+  }
+  function getDefaultTabForUser() { return isManagerUser() && hasPerm('allowdashboard') ? 'tab-dashboard' : 'tab-invoices'; }
+
+  function toggleQuickMenu(ev) {
+    if (ev) ev.stopPropagation();
+    const pop = document.getElementById('quickMenuPopover');
+    if (!pop) return;
+    pop.classList.toggle('open');
+  }
+  function closeQuickMenu() {
+    const pop = document.getElementById('quickMenuPopover');
+    if (pop) pop.classList.remove('open');
+  }
+  function quickMenuGo(tabId) {
+    closeQuickMenu();
+    const btnMap = {
+      'tab-dashboard': 'nav-dashboard',
+      'tab-invoices': 'nav-invoices',
+      'tab-drivers': 'nav-drivers',
+      'tab-reports': 'nav-reports',
+      'tab-users': 'nav-users'
+    };
+    switchTab(tabId, document.getElementById(btnMap[tabId]));
+  }
+  function quickMenuOpenStatus() {
+    closeQuickMenu();
+    openQuickStatusFromInvoice();
+  }
+  function quickMenuOpenDriverReports() {
+    closeQuickMenu();
+    openDriverReportsModal();
+  }
+  document.addEventListener('click', (e) => {
+    const pop = document.getElementById('quickMenuPopover');
+    const toggle = document.getElementById('btnQuickMenuToggle');
+    if (pop && pop.classList.contains('open') && !pop.contains(e.target) && toggle && !toggle.contains(e.target)) {
+      pop.classList.remove('open');
+    }
+  });
+
+  function openDriversFromInvoice() {
+    if (!hasPerm('allowdriver') && !hasPerm('allowdriverstatus')) {
+      alert('لا تملك صلاحية الوصول إلى قاعدة بيانات السائقين.');
+      return;
+    }
+    switchTab('tab-drivers', document.getElementById('nav-drivers'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function openQuickStatusFromInvoice() {
+    if (!hasPerm('allowdriverstatus')) {
+      alert('لا تملك صلاحية تحديث حالة سائق.');
+      return;
+    }
+    switchTab('tab-drivers', document.getElementById('nav-drivers'));
+    openStatusModal();
+    document.getElementById('statusUpdatePanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function getTodayDate() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function getNowDateTimeStamp() { return `${getTodayDate()} ${new Date().toTimeString().slice(0, 8)}`; }
+
+  function formatInvoiceNumber(num) {
+    const n = Math.max(0, Number(num) || 0);
+    return String(n).padStart(5, '0');
+  }
+  function parseInvoiceNumberInput(val) {
+    const digits = String(val || '').replace(/\D/g, '');
+    return digits ? Number(digits) : 0;
+  }
+
+  const TODAY = getTodayDate();
+  document.getElementById('todayBadge').textContent = 'تاريخ اليوم: ' + TODAY;
+
+  const LOGO_STORAGE_KEY = 'almamoura_custom_logos_v3';
+
+  function makeLogoDataUrl(bg, accent, label, sub) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="84" viewBox="0 0 220 84">
+      <rect width="220" height="84" rx="12" fill="${bg}"/>
+      <rect x="4" y="4" width="212" height="76" rx="9" fill="none" stroke="${accent}" stroke-width="2.5"/>
+      <text x="110" y="38" fill="#ffffff" font-size="18" font-weight="bold" font-family="Tahoma, Arial" text-anchor="middle">${label}</text>
+      <text x="110" y="61" fill="${accent}" font-size="12" font-weight="bold" font-family="Tahoma, Arial" text-anchor="middle">${sub}</text>
+    </svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+
+  const FALLBACK_LOGOS = {
+    almamoura: makeLogoDataUrl('#07192d', '#facc15', 'أسطول المعمورة', 'AL MAMOURA FLEET'),
+    makka: makeLogoDataUrl('#064e3b', '#34d399', 'طريق مكة', 'MAKKAH ROUTE'),
+    swissport: makeLogoDataUrl('#0c4a6e', '#38bdf8', 'Swissport', 'BAGGAGE SERVICES'),
+    sgs: makeLogoDataUrl('#4c1d95', '#c4b5fd', 'SGS', 'GROUND HANDLING'),
+    other: makeLogoDataUrl('#78350f', '#fbbf24', 'خدمات أخرى', 'OTHER SERVICES')
+  };
+
+  const DEFAULT_LOGOS = {
+    almamoura: './logos/almamoura.png',
+    makka: './logos/makkah-route.jpg',
+    swissport: './logos/swissport.jpg',
+    sgs: './logos/sgs.png',
+    other: './logos/other.png'
+  };
+
+  function loadLogos() {
+    try { return { ...DEFAULT_LOGOS, ...JSON.parse(localStorage.getItem(LOGO_STORAGE_KEY) || '{}') }; }
+    catch { return { ...DEFAULT_LOGOS }; }
+  }
+  let LOGOS = loadLogos();
+
+  function setSafeImage(imgEl, src, key = 'almamoura') {
+    if (!imgEl) return;
+    const fallback = FALLBACK_LOGOS[key] || FALLBACK_LOGOS.almamoura;
+    imgEl.onerror = function () { this.onerror = null; this.src = fallback; };
+    imgEl.src = src || fallback;
+  }
+
+  function serviceKeyFromCode(code) {
+    const n = Number(code);
+    return n === 1 ? 'makka' : n === 2 ? 'swissport' : n === 4 ? 'sgs' : 'other';
+  }
+
+  function refreshAllLogoElements() {
+    setSafeImage(document.getElementById('loginBrandLogo'), LOGOS.almamoura, 'almamoura');
+    setSafeImage(document.getElementById('headerBrandLogo'), LOGOS.almamoura, 'almamoura');
+    setSafeImage(document.getElementById('modalBrandLogo'), LOGOS.almamoura, 'almamoura');
+    setSafeImage(document.getElementById('modalSheetRightLogo'), LOGOS.almamoura, 'almamoura');
+    setSafeImage(document.getElementById('invoiceCompanyLogo'), LOGOS.almamoura, 'almamoura');
+    setSafeImage(document.getElementById('rcptCompanyLogo'), LOGOS.almamoura, 'almamoura');
+    setSafeImage(document.getElementById('reportRightLogoImg'), LOGOS.almamoura, 'almamoura');
+    setSafeImage(document.getElementById('chipMakka'), LOGOS.makka, 'makka');
+    setSafeImage(document.getElementById('chipSwiss'), LOGOS.swissport, 'swissport');
+    setSafeImage(document.getElementById('chipSGS'), LOGOS.sgs, 'sgs');
+    setSafeImage(document.getElementById('chipOther'), LOGOS.other, 'other');
+    syncInvoiceServiceLogo();
+    showReport(activeReport);
+    if (document.getElementById('driverReportsModal').classList.contains('open')) renderModalDriverReport();
+  }
+
+  function toggleLoginPassword() { const inp = document.getElementById('loginPass'); inp.type = inp.type === 'password' ? 'text' : 'password'; }
+  function clearLoginForm() { document.getElementById('loginUser').value = ''; document.getElementById('loginPass').value = ''; document.getElementById('loginError').classList.remove('show'); }
+  function exitLoginApp() {
+    clearLoginForm();
+    const errEl = document.getElementById('loginError');
+    window.close();
+    setTimeout(() => { if (!window.closed) window.location.replace('about:blank'); }, 150);
+    if (errEl) { errEl.textContent = 'تم طلب إنهاء الجلسة. إذا لم يُغلق التبويب تلقائيًا يمكنك إغلاقه من المتصفح.'; errEl.classList.add('show'); }
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    await syncFromCloud(false);
+    const uVal = document.getElementById('loginUser').value.trim();
+    const pVal = document.getElementById('loginPass').value;
+    const errEl = document.getElementById('loginError');
+    const matched = users.find(u => String(u.User).trim() === uVal && String(u.Password) === pVal);
+    if (!matched) { errEl.textContent = 'اسم المستخدم (User) أو كلمة المرور (Password) غير صحيحة.'; errEl.classList.add('show'); return; }
+    errEl.classList.remove('show');
+    activeAutoid = matched.autoid;
+    try { localStorage.setItem(ACTIVE_USER_STORAGE_KEY, String(activeAutoid)); } catch {}
+    isAuthenticated = true;
+    document.getElementById('loginGate').classList.add('hidden');
+    document.body.classList.remove('locked');
+    renderUsersSelect(); applyPermissionsToUI();
+    const targetTab = getDefaultTabForUser();
+    switchTab(targetTab, document.getElementById(targetTab === 'tab-dashboard' ? 'nav-dashboard' : 'nav-invoices'));
+  }
+
+  function logoutToLogin() {
+    closeQuickMenu();
+    closeDriverReportsModal();
+    isAuthenticated = false; clearLoginForm();
+    document.getElementById('loginGate').classList.remove('hidden');
+    document.body.classList.add('locked');
+    document.getElementById('loginUser').focus();
+  }
+
+  function uploadLogo(key, input) {
+    if (!hasPerm('allowlogos')) { alert('لا تملك صلاحية إدارة الشعارات.'); return; }
+    const file = input.files && input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      LOGOS[key] = reader.result;
+      try { const saved = JSON.parse(localStorage.getItem(LOGO_STORAGE_KEY) || '{}'); saved[key] = reader.result; localStorage.setItem(LOGO_STORAGE_KEY, JSON.stringify(saved)); } catch {}
+      refreshAllLogoElements();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function resetSavedLogos() { if (!hasPerm('allowlogos')) return; localStorage.removeItem(LOGO_STORAGE_KEY); LOGOS = { ...DEFAULT_LOGOS }; refreshAllLogoElements(); }
+  function logoForServiceCode(code) { const n = Number(code); return n === 1 ? LOGOS.makka : n === 2 ? LOGOS.swissport : n === 4 ? LOGOS.sgs : LOGOS.other; }
+  function syncInvoiceServiceLogo() { const code = Number(document.getElementById('Check1').value); const key = serviceKeyFromCode(code); const src = logoForServiceCode(code); setSafeImage(document.getElementById('invoiceServiceLogo'), src, key); setSafeImage(document.getElementById('rcptServiceLogo'), src, key); }
+
+  let drivers = [
+    { id: 1, fullName: 'أحمد محمود السيد', phone: '0501234567', car: 'أ ب د 4512', sub: 'جدة', status: 'متاح', active: true },
+    { id: 2, fullName: 'محمد عبدالله القحطاني', phone: '0559876543', car: 'ح ط ك 8820', sub: 'المدينة المنورة', status: 'خارج الموقع', active: true },
+    { id: 3, fullName: 'مصطفى الشبراوى محمد ابراهيم', phone: '0501664578', car: 'أ س ح 3145', sub: 'جدة', status: 'متاح', active: true }
+  ];
+
+  let invoices = [];
+
+  function loadDeletedInvoicesLog() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DELETED_INVOICES_KEY) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch { return []; }
+  }
+  function saveDeletedInvoicesLog() {
+    try { localStorage.setItem(DELETED_INVOICES_KEY, JSON.stringify(deletedInvoicesLog)); } catch {}
+  }
+  let deletedInvoicesLog = loadDeletedInvoicesLog();
+
+  function computeInvoiceSequenceFloor() {
+    const maxInv = invoices.reduce((m, i) => Math.max(m, Number(i.autoid) || 0), 0);
+    const maxDel = deletedInvoicesLog.reduce((m, d) => Math.max(m, Number(d.autoid) || 0), 0);
+    const savedSeq = Number(localStorage.getItem(INVOICE_SEQ_KEY)) || 0;
+    const seq = Math.max(savedSeq, maxInv, maxDel);
+    try { localStorage.setItem(INVOICE_SEQ_KEY, String(seq)); } catch {}
+    return seq;
+  }
+  let invoiceSeqCounter = computeInvoiceSequenceFloor();
+
+  function getNextInvoiceNumber() {
+    return computeInvoiceSequenceFloor() + 1;
+  }
+
+  function updateVersionBadge(v) {
+    const el = document.getElementById('invoiceVersionBadge');
+    if (!el) return;
+    const editId = Number(document.getElementById('editInvoiceId').value);
+    el.textContent = editId ? `النسخة: v${Number(v) || 1}` : 'فاتورة جديدة: v1';
+  }
+
+  function updateNextInvoiceBadge() {
+    const editId = Number(document.getElementById('editInvoiceId').value);
+    const badge = document.getElementById('nextInvoiceBadge');
+    if (!badge) return;
+    if (editId) {
+      badge.textContent = `تعديل الفاتورة: ${formatInvoiceNumber(editId)}`;
+    } else {
+      badge.textContent = `الفاتورة التالية: ${formatInvoiceNumber(getNextInvoiceNumber())}`;
+    }
+    updateVersionBadge(editingInvoiceVersion);
+  }
+
+  let activeReport = 'nationality';
+  let lastFoundInvoiceId = null;
+
+  function serviceLabel(code) { return ({ 1: 'طريق مكة', 2: 'Swissport', 4: 'SGS', 3: 'أخرى' })[Number(code)] || 'غير محدد'; }
+
+  async function syncFromCloud(showAlert = false) {
+    if (isSyncing) return;
+    isSyncing = true;
+    try {
+      const [cloudUsers, cloudDrivers, cloudInvoices, cloudSubs, cloudDeleted] = await Promise.all([
+        sbRest('users?order=autoid.asc'),
+        sbRest('drivers?order=id.asc'),
+        sbRest('invoices?order=autoid.desc'),
+        sbRest('invoicessub?order=id.asc'),
+        sbRest('deleted_invoices?order=autoid.desc')
+      ]);
+
+      if (Array.isArray(cloudUsers) && cloudUsers.length) {
+        users = cloudUsers.map(u => normalizeUserRecord({
+          autoid: u.autoid, User: u.User, Password: u.Password, rule: u.rule, branch: u.branch, perms: u.perms
+        }));
+        saveUsersToStorage();
+      }
+
+      if (Array.isArray(cloudDrivers)) {
+        drivers = cloudDrivers.map(d => ({
+          id: Number(d.id), fullName: d.full_name, phone: d.phone || '', car: d.car || '',
+          sub: d.sub || 'جدة', status: d.status || 'متاح', active: d.active !== false
+        }));
+      }
+
+      const subMap = {};
+      if (Array.isArray(cloudSubs)) {
+        cloudSubs.forEach(s => {
+          const key = Number(s.invoice_autoid);
+          if (!subMap[key]) subMap[key] = [];
+          subMap[key].push({
+            partscount: Number(s.partscount) || 0, partscolor: s.partscolor || '', hotelname: s.hotelname || ''
+          });
+        });
+      }
+
+      if (Array.isArray(cloudInvoices)) {
+        invoices = cloudInvoices.map(inv => ({
+          autoid: Number(inv.autoid),
+          version: Number(inv.version) || 1,
+          lockedBy: inv.locked_by || '',
+          lockedAt: inv.locked_at || '',
+          trip: inv.trip || '', tripdate: inv.tripdate || '', destinationfrom: inv.destinationfrom || '',
+          destinationfrom2: inv.destinationfrom2 || '', destinationto: inv.destinationto || '',
+          Country: inv.Country || '', airportcode: inv.airportcode || '', passengerscount: Number(inv.passengerscount) || 0,
+          leavingtime: inv.leavingtime || '', driver: inv.driver || '', driverphone: inv.driverphone || '',
+          carplate: inv.carplate || '', Check1: Number(inv.Check1) || 1, sprovider: inv.sprovider || '',
+          sproviderphone: inv.sproviderphone || '', missionRepName: inv.mission_rep_name || '',
+          missionRepPhone: inv.mission_rep_phone || '', totalbags: Number(inv.totalbags) || 0,
+          lock1: inv.lock1 || '', lock2: inv.lock2 || '', lock3: inv.lock3 || '', locknotes: inv.locknotes || '',
+          createdby: inv.createdby || '', bags: subMap[Number(inv.autoid)] || []
+        }));
+      }
+
+      if (Array.isArray(cloudDeleted)) {
+        deletedInvoicesLog = cloudDeleted.map(d => ({
+          autoid: Number(d.autoid), formattedNo: d.formatted_no || formatInvoiceNumber(d.autoid),
+          trip: d.trip || '-', tripdate: d.tripdate || '-', driver: d.driver || '-',
+          totalbags: Number(d.totalbags) || 0, note: d.note || '', deletedBy: d.deleted_by || '-', deletedAt: d.deleted_at || '-'
+        }));
+        saveDeletedInvoicesLog();
+      }
+
+      invoiceSeqCounter = computeInvoiceSequenceFloor();
+      setCloudBadge(true, '☁️ سحابي متصل');
+
+      const currentDriverVal = document.getElementById('driverSelect').value;
+      renderUsersSelect(); renderUsersTable(); renderDriversSelect();
+      document.getElementById('driverSelect').value = currentDriverVal;
+      renderDriversTable(); renderInvoices(); renderDashboard(); updateNextInvoiceBadge();
+      if (isAuthenticated) applyPermissionsToUI();
+      if (showAlert) {
+        const box = document.getElementById('invoiceAlert');
+        if (box) { box.textContent = 'تمت مزامنة البيانات مع Supabase بنجاح.'; box.className = 'alert success'; }
+      }
+    } catch (err) {
+      console.error(err);
+      setCloudBadge(false, '⚠️ غير متصل بالسحابة — اضغط لإعادة المحاولة');
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  async function upsertDriverCloud(drv) {
+    await sbRest('drivers?on_conflict=full_name', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify([{
+        id: Number(drv.id), full_name: drv.fullName, phone: drv.phone, car: drv.car,
+        sub: drv.sub, status: drv.status, active: drv.active !== false
+      }])
+    });
+  }
+
+  async function upsertUserCloud(u) {
+    await sbRest('users?on_conflict=User', {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify([{
+        autoid: Number(u.autoid), User: u.User, Password: u.Password, rule: u.rule, branch: u.branch, perms: u.perms
+      }])
+    });
+  }
+
+  async function setInvoiceSoftLock(autoid, username) {
+    if (!cloudOnline || !autoid) return;
+    try {
+      await sbRest(`invoices?autoid=eq.${Number(autoid)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ locked_by: username || null, locked_at: username ? new Date().toISOString() : null })
+      });
+    } catch {}
+  }
+
+  async function guardInvoiceVersionRPC(autoid, expectedVersion) {
+    const rows = await sbRest('rpc/update_invoice_version_guard', {
+      method: 'POST',
+      body: JSON.stringify({ p_autoid: Number(autoid), p_expected_version: Number(expectedVersion) || 1 })
+    });
+    if (Array.isArray(rows) && rows.length) return rows[0];
+    if (rows && typeof rows === 'object') return rows;
+    return { updated: false, current_version: expectedVersion };
+  }
+
+  async function upsertInvoiceCloud(record, isEdit, expectedVersion) {
+    const payload = {
+      autoid: Number(record.autoid), trip: record.trip, tripdate: record.tripdate,
+      destinationfrom: record.destinationfrom, destinationfrom2: record.destinationfrom2,
+      destinationto: record.destinationto, Country: record.Country, airportcode: record.airportcode,
+      passengerscount: Number(record.passengerscount) || 0, leavingtime: record.leavingtime,
+      driver: record.driver, driverphone: record.driverphone, carplate: record.carplate,
+      Check1: Number(record.Check1) || 1, sprovider: record.sprovider, sproviderphone: record.sproviderphone,
+      mission_rep_name: record.missionRepName, mission_rep_phone: record.missionRepPhone,
+      totalbags: Number(record.totalbags) || 0, lock1: record.lock1, lock2: record.lock2,
+      lock3: record.lock3, locknotes: record.locknotes, createdby: record.createdby
+    };
+
+    if (isEdit) {
+      const guard = await guardInvoiceVersionRPC(record.autoid, expectedVersion);
+      if (!guard || !guard.updated) {
+        return { conflict: true, latestVersion: Number(guard && guard.current_version) || expectedVersion };
+      }
+      await sbRest(`invoices?autoid=eq.${Number(record.autoid)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload)
+      });
+      await sbRest(`invoicessub?invoice_autoid=eq.${Number(record.autoid)}`, { method: 'DELETE' });
+      record.version = Number(guard.current_version) || (Number(expectedVersion) + 1);
+    } else {
+      payload.version = 1;
+      await sbRest('invoices', {
+        method: 'POST',
+        headers: { 'Prefer': 'return=representation' },
+        body: JSON.stringify([payload])
+      });
+      record.version = 1;
+    }
+
+    if (record.bags && record.bags.length) {
+      const subRows = record.bags.map(b => ({
+        invoice_autoid: Number(record.autoid), partscount: Number(b.partscount) || 0,
+        partscolor: b.partscolor || '', hotelname: b.hotelname || ''
+      }));
+      await sbRest('invoicessub', { method: 'POST', body: JSON.stringify(subRows) });
+    }
+    return { conflict: false, version: record.version };
+  }
+
+  function openDriverReportsModal(preselectedDriver = '', preselectedBranch = 'الكل') {
+    if (!isAuthenticated) return;
+    if (!hasPerm('allowreport')) { alert('لا تملك صلاحية عرض التقارير.'); return; }
+    const u = getActiveUser();
+    document.getElementById('modalSessionInfo').textContent = `المستخدم: ${u.User} (${u.rule}) • مصدر البيانات الموحد المباشر`;
+    const drvSel = document.getElementById('modalDriverSelect');
+    drvSel.innerHTML = drivers.map(d => `<option value="${d.fullName}">${d.fullName}</option>`).join('');
+    if (preselectedDriver && drivers.some(d => d.fullName === preselectedDriver)) {
+      drvSel.value = preselectedDriver;
+      document.getElementById('modalReportMode').value = 'single';
+    } else {
+      document.getElementById('modalReportMode').value = 'all';
+    }
+    if (preselectedBranch && preselectedBranch !== 'الكل') document.getElementById('modalBranchFilter').value = preselectedBranch;
+    document.getElementById('driverReportsModal').classList.add('open');
+    renderModalDriverReport();
+  }
+
+  function closeDriverReportsModal() { document.getElementById('driverReportsModal').classList.remove('open'); }
+
+  function resetModalFilters() {
+    document.getElementById('modalReportMode').value = 'all';
+    document.getElementById('modalBranchFilter').value = 'الكل';
+    document.getElementById('modalStatusFilter').value = 'الكل';
+    document.getElementById('modalServiceFilter').value = 'الكل';
+    document.getElementById('modalDateFrom').value = '';
+    document.getElementById('modalDateTo').value = '';
+    document.getElementById('modalSearchInput').value = '';
+    renderModalDriverReport();
+  }
+
+  function renderModalDriverReport() {
+    const mode = document.getElementById('modalReportMode').value;
+    const selectedDriver = document.getElementById('modalDriverSelect').value;
+    const branch = document.getElementById('modalBranchFilter').value;
+    const status = document.getElementById('modalStatusFilter').value;
+    const svc = document.getElementById('modalServiceFilter').value;
+    const from = document.getElementById('modalDateFrom').value;
+    const to = document.getElementById('modalDateTo').value;
+    const q = document.getElementById('modalSearchInput').value.trim().toLowerCase();
+
+    setSafeImage(document.getElementById('modalSheetRightLogo'), LOGOS.almamoura, 'almamoura');
+    setSafeImage(document.getElementById('modalSheetLeftLogo'), svc === 'الكل' ? LOGOS.almamoura : logoForServiceCode(Number(svc)), svc === 'الكل' ? 'almamoura' : serviceKeyFromCode(Number(svc)));
+
+    const filteredInvoices = invoices.filter(inv => {
+      if (branch !== 'الكل' && (inv.destinationfrom || '').trim() !== branch) return false;
+      if (svc !== 'الكل' && Number(inv.Check1) !== Number(svc)) return false;
+      if (from && (inv.tripdate || '') < from) return false;
+      if (to && (inv.tripdate || '') > to) return false;
+      return true;
+    });
+
+    const metaGrid = document.getElementById('modalSingleMetaGrid');
+
+    if (mode === 'single') {
+      const drv = drivers.find(d => d.fullName === selectedDriver) || drivers[0];
+      metaGrid.style.display = drv ? 'grid' : 'none';
+      if (drv) {
+        document.getElementById('modalMetaBranch').textContent = drv.sub || '-';
+        document.getElementById('modalMetaCar').textContent = drv.car || '-';
+        document.getElementById('modalMetaStatus').textContent = drv.status || '-';
+        document.getElementById('modalMetaPhone').textContent = drv.phone || '-';
+      }
+
+      const invs = filteredInvoices.filter(i => i.driver === (drv ? drv.fullName : ''));
+      const totalTrips = invs.length;
+      const totalPax = invs.reduce((s, i) => s + (Number(i.passengerscount) || 0), 0);
+      const totalBags = invs.reduce((s, i) => s + (Number(i.totalbags) || 0), 0);
+
+      document.getElementById('modalKpiDrivers').textContent = drv ? 1 : 0;
+      document.getElementById('modalKpiAvail').textContent = drv && (drv.status === 'متاح' || drv.status === 'داخل الموقع') ? 1 : 0;
+      document.getElementById('modalKpiTrips').textContent = totalTrips;
+      document.getElementById('modalKpiBags').textContent = totalBags;
+
+      document.getElementById('modalSheetTitle').textContent = `تقرير السائق: ${drv ? drv.fullName : '-'}`;
+      document.getElementById('modalSheetSub').textContent = `الفرع: ${branch} • الحالة: ${status} • الخدمة: ${svc === 'الكل' ? 'الكل' : serviceLabel(svc)} • التاريخ: ${TODAY} • الرحلات: ${totalTrips} • الركاب: ${totalPax} • الحقائب: ${totalBags}`;
+
+      const rows = invs.map((inv, idx) => `<tr><td>${idx + 1}</td><td><strong>${formatInvoiceNumber(inv.autoid)}</strong></td><td>${inv.tripdate}</td><td>${inv.destinationfrom || '-'}</td><td>${inv.Country || '-'}</td><td>${serviceLabel(inv.Check1)}</td><td>${inv.passengerscount || 0}</td><td><strong>${inv.totalbags || 0}</strong></td></tr>`);
+      document.getElementById('modalReportTableWrap').innerHTML = `
+        <table id="modalDriverExportTable">
+          <thead><tr><th>م</th><th>رقم الفاتورة</th><th>التاريخ</th><th>جهة القدوم</th><th>الجنسية</th><th>التصنيف</th><th>الركاب</th><th>الحقائب</th></tr></thead>
+          <tbody>${rows.join('') || '<tr><td colspan="8">لا توجد فواتير مطابقة لهذا السائق</td></tr>'}</tbody>
+          <tfoot><tr><td colspan="6">مجموع الرحلات: ${totalTrips}</td><td>${totalPax}</td><td>${totalBags}</td></tr></tfoot>
+        </table>`;
+      return;
+    }
+
+    metaGrid.style.display = 'none';
+    const matchedDrivers = drivers.filter(d => {
+      if (branch !== 'الكل' && (d.sub || '').trim() !== branch) return false;
+      if (status !== 'الكل' && (d.status || '').trim() !== status) return false;
+      if (q) {
+        const hay = [d.id, d.fullName, d.phone, d.car, d.sub, d.status].join(' ').toLowerCase();
+        const hasInv = filteredInvoices.some(i => i.driver === d.fullName && formatInvoiceNumber(i.autoid).includes(q));
+        if (!hay.includes(q) && !hasInv) return false;
+      }
+      return true;
+    });
+
+    let totalTrips = 0, totalPax = 0, totalBags = 0;
+    const rows = matchedDrivers.map((d, idx) => {
+      const invs = filteredInvoices.filter(i => i.driver === d.fullName);
+      const pax = invs.reduce((s, i) => s + (Number(i.passengerscount) || 0), 0);
+      const bags = invs.reduce((s, i) => s + (Number(i.totalbags) || 0), 0);
+      const lastInv = [...invs].sort((a, b) => Number(b.autoid) - Number(a.autoid))[0];
+      totalTrips += invs.length; totalPax += pax; totalBags += bags;
+      const bCls = (d.status === 'متاح' || d.status === 'داخل الموقع') ? 'badge-ok' : 'badge-out';
+      return `<tr><td>${idx + 1}</td><td><strong>${d.fullName}</strong></td><td>${d.phone || '-'}</td><td>${d.car || '-'}</td><td><span class="badge badge-info">${d.sub || '-'}</span></td><td><span class="badge ${bCls}">${d.status || '-'}</span></td><td>${lastInv ? `<strong>#${formatInvoiceNumber(lastInv.autoid)}</strong> (${lastInv.tripdate})` : '-'}</td><td>${invs.length}</td><td>${pax}</td><td><strong>${bags}</strong></td></tr>`;
+    });
+
+    const avail = matchedDrivers.filter(d => d.status === 'متاح' || d.status === 'داخل الموقع').length;
+    document.getElementById('modalKpiDrivers').textContent = matchedDrivers.length;
+    document.getElementById('modalKpiAvail').textContent = avail;
+    document.getElementById('modalKpiTrips').textContent = totalTrips;
+    document.getElementById('modalKpiBags').textContent = totalBags;
+
+    document.getElementById('modalSheetTitle').textContent = `تقرير جميع السائقين — الفرع: ${branch}`;
+    document.getElementById('modalSheetSub').textContent = `الحالة: ${status} • الخدمة: ${svc === 'الكل' ? 'الكل' : serviceLabel(svc)} • التاريخ: ${TODAY} • مجموع الرحلات: ${totalTrips} • مجموع الركاب: ${totalPax} • مجموع الحقائب: ${totalBags}`;
+    document.getElementById('modalReportTableWrap').innerHTML = `
+      <table id="modalDriverExportTable">
+        <thead><tr><th>م</th><th>اسم السائق</th><th>الجوال</th><th>رقم السيارة</th><th>الفرع</th><th>الحالة</th><th>آخر فاتورة</th><th>الرحلات</th><th>الركاب</th><th>الحقائب</th></tr></thead>
+        <tbody>${rows.join('') || '<tr><td colspan="10">لا توجد بيانات مطابقة</td></tr>'}</tbody>
+        <tfoot><tr><td colspan="7">الإجمالي الكلي</td><td>${totalTrips}</td><td>${totalPax}</td><td>${totalBags}</td></tr></tfoot>
+      </table>`;
+  }
+
+  function printModalDriverReport() {
+    if (!hasPerm('allowexport')) return;
+    renderModalDriverReport();
+    document.body.classList.add('printing-driver-modal');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-driver-modal'), 400);
+  }
+
+  function exportModalDriverReportCSV() {
+    if (!hasPerm('allowexport')) return;
+    const tbl = document.getElementById('modalDriverExportTable'); if (!tbl) return;
+    let csv = '\uFEFF';
+    tbl.querySelectorAll('tr').forEach(tr => { csv += Array.from(tr.querySelectorAll('th,td')).map(td => `"${td.innerText.replace(/"/g, '""')}"`).join(',') + '\n'; });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `Driver_Reports_${TODAY}.csv`; a.click();
+  }
+
+  function goDashboard() {
+    closeQuickMenu();
+    const target = getDefaultTabForUser();
+    switchTab(target, document.getElementById(target === 'tab-dashboard' ? 'nav-dashboard' : 'nav-invoices'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderPermsGrid() {
+    document.getElementById('permsGrid').innerHTML = PERMISSION_DEFS.map(p => `<label class="perm-card" id="permCard_${p.key}"><span class="perm-info"><span class="perm-ar">${p.ar}</span><span class="perm-code">${p.code}</span></span><input type="checkbox" id="perm_${p.key}" onchange="syncPermCardStyles()" /></label>`).join('');
+  }
+  function syncPermCardStyles() {
+    const rule = document.getElementById('usrRule').value;
+    PERMISSION_DEFS.forEach(p => {
+      const chk = document.getElementById('perm_' + p.key);
+      const card = document.getElementById('permCard_' + p.key);
+      if (chk && card) {
+        if (p.key === 'allowdashboard' && rule !== 'مدير') { chk.checked = false; chk.disabled = true; card.style.opacity = '0.55'; }
+        else { chk.disabled = false; card.style.opacity = '1'; }
+        card.classList.toggle('active', chk.checked);
+      }
+    });
+  }
+  function readPermsFromForm() {
+    const rule = document.getElementById('usrRule').value; const obj = {};
+    PERMISSION_DEFS.forEach(p => { obj[p.key] = Boolean(document.getElementById('perm_' + p.key).checked); });
+    if (rule !== 'مدير') obj.allowdashboard = false;
+    return obj;
+  }
+  function writePermsToForm(perms) {
+    const rule = document.getElementById('usrRule').value;
+    PERMISSION_DEFS.forEach(p => { const el = document.getElementById('perm_' + p.key); el.checked = (p.key === 'allowdashboard' && rule !== 'مدير') ? false : Boolean(perms && perms[p.key]); });
+    syncPermCardStyles();
+  }
+  function applyRolePreset() { writePermsToForm(ROLE_PRESETS[document.getElementById('usrRule').value] || ROLE_PRESETS['موظف']); }
+  function setAllPermissions(val) {
+    const rule = document.getElementById('usrRule').value;
+    PERMISSION_DEFS.forEach(p => { const el = document.getElementById('perm_' + p.key); el.checked = (p.key === 'allowdashboard' && rule !== 'مدير') ? false : val; });
+    syncPermCardStyles();
+  }
+  function getNextAutoid() { return Math.max(0, ...users.map(u => Number(u.autoid) || 0)) + 1; }
+
+  function newUserForm() {
+    document.getElementById('usrId').value = getNextAutoid(); document.getElementById('usrName').value = ''; document.getElementById('usrPass').value = '';
+    document.getElementById('usrRule').value = 'موظف'; document.getElementById('usrBranch').value = 'جدة'; applyRolePreset(); document.getElementById('userAlert').className = 'alert';
+  }
+  function loadUserIntoForm(u) { if (!u) return; document.getElementById('usrId').value = u.autoid; document.getElementById('usrName').value = u.User; document.getElementById('usrPass').value = u.Password; document.getElementById('usrRule').value = u.rule; document.getElementById('usrBranch').value = u.branch || 'الكل'; writePermsToForm(u.perms); }
+  function searchUserById() { const id = Number(document.getElementById('userSearchId').value); const alertBox = document.getElementById('userAlert'); const found = users.find(u => Number(u.autoid) === id); if (!found) { alertBox.textContent = `لم يتم العثور على سجل بـ autoid = ${id || ''}.`; alertBox.className = 'alert error'; return; } loadUserIntoForm(found); alertBox.textContent = `تم عرض autoid #${found.autoid} (${found.User}).`; alertBox.className = 'alert success'; }
+  async function saveUserRecord() {
+    const alertBox = document.getElementById('userAlert'); const autoid = Number(document.getElementById('usrId').value) || getNextAutoid();
+    const User = document.getElementById('usrName').value.trim(); const Password = document.getElementById('usrPass').value.trim();
+    const rule = document.getElementById('usrRule').value; const branch = document.getElementById('usrBranch').value; const perms = readPermsFromForm();
+    if (!User || !Password) { alertBox.textContent = 'يرجى إدخال User و Password.'; alertBox.className = 'alert error'; return; }
+    const rec = normalizeUserRecord({ autoid, User, Password, rule, branch, perms });
+    const idx = users.findIndex(u => Number(u.autoid) === autoid);
+    if (idx >= 0) users[idx] = rec; else users.push(rec);
+    saveUsersToStorage();
+    try { await upsertUserCloud(rec); } catch (e) { console.error(e); }
+    renderUsersSelect(); renderUsersTable(); applyPermissionsToUI(); alertBox.textContent = `تم حفظ autoid #${autoid} (${User}) سحابيًا.`; alertBox.className = 'alert success';
+  }
+  function focusUserForEdit() { document.getElementById('usrName').focus(); }
+  async function deleteUserRecord() {
+    const autoid = Number(document.getElementById('usrId').value); if (users.length <= 1) return;
+    users = users.filter(u => Number(u.autoid) !== autoid);
+    if (Number(activeAutoid) === autoid) activeAutoid = users[0].autoid;
+    saveUsersToStorage();
+    try { await sbRest(`users?autoid=eq.${autoid}`, { method: 'DELETE' }); } catch (e) { console.error(e); }
+    renderUsersSelect(); renderUsersTable(); newUserForm(); applyPermissionsToUI();
+  }
+  function activateSelectedUser() {
+    const autoid = Number(document.getElementById('usrId').value); if (!users.some(u => Number(u.autoid) === autoid)) return;
+    activeAutoid = autoid;
+    try { localStorage.setItem(ACTIVE_USER_STORAGE_KEY, String(activeAutoid)); } catch {}
+    renderUsersSelect();
+    applyPermissionsToUI();
+    const targetTab = getDefaultTabForUser();
+    switchTab(targetTab, document.getElementById(targetTab === 'tab-dashboard' ? 'nav-dashboard' : 'nav-invoices'));
+  }
+  function renderUsersSelect() {
+    const u = getActiveUser();
+    const badge = document.getElementById('activeUserBadge');
+    if (badge && u) badge.textContent = `${u.User} (${u.rule})`;
+  }
+  function renderUsersTable() {
+    document.getElementById('usersTableBody').innerHTML = users.map(u => {
+      const badges = PERMISSION_DEFS.filter(p => u.perms && u.perms[p.key] && (p.key !== 'allowdashboard' || u.rule === 'مدير')).map(p => `<span class="badge badge-role">${p.code}</span>`).join('');
+      return `<tr><td><strong>${u.autoid}</strong></td><td><strong>${u.User}</strong></td><td>${u.Password}</td><td><span class="badge badge-ok">${u.rule}</span></td><td>${u.branch || 'الكل'}</td><td style="text-align:right;">${badges || '-'}</td><td><button type="button" class="btn btn-outline" onclick='loadUserIntoForm(${JSON.stringify(u)})'>اختيار</button></td></tr>`;
+    }).join('');
+  }
+
+  function applyPermissionsToUI() {
+    const u = getActiveUser();
+    const canDashboard = hasPerm('allowdashboard'); const canReport = hasPerm('allowreport');
+    const canDriver = hasPerm('allowdriver'); const canDriverStatus = hasPerm('allowdriverstatus'); const canUsers = hasPerm('allowusers');
+
+    document.getElementById('nav-dashboard').style.display = canDashboard ? 'flex' : 'none';
+    document.getElementById('nav-drivers').style.display = (canDriver || canDriverStatus) ? 'flex' : 'none';
+    document.getElementById('nav-driver-reports').style.display = canReport ? 'flex' : 'none';
+    document.getElementById('nav-reports').style.display = canReport ? 'flex' : 'none';
+    document.getElementById('nav-users').style.display = canUsers ? 'flex' : 'none';
+
+    document.getElementById('qm-dashboard').style.display = canDashboard ? 'flex' : 'none';
+    document.getElementById('qm-invoices').style.display = 'flex';
+    document.getElementById('qm-drivers').style.display = (canDriver || canDriverStatus) ? 'flex' : 'none';
+    document.getElementById('qm-driver-status').style.display = canDriverStatus ? 'flex' : 'none';
+    document.getElementById('qm-driver-reports').style.display = canReport ? 'flex' : 'none';
+    document.getElementById('qm-reports').style.display = canReport ? 'flex' : 'none';
+    document.getElementById('qm-users').style.display = canUsers ? 'flex' : 'none';
+
+    document.getElementById('btnInvoiceGoDrivers').style.display = (canDriver || canDriverStatus) ? 'inline-flex' : 'none';
+    document.getElementById('btnBlockGoDrivers').style.display = (canDriver || canDriverStatus) ? 'inline-flex' : 'none';
+    document.getElementById('btnQuickDriverStatus').style.display = canDriverStatus ? 'inline-flex' : 'none';
+
+    document.getElementById('btnDashDriverReports').style.display = canReport ? 'inline-flex' : 'none';
+    document.getElementById('btnDashNewInvoice').disabled = !hasPerm('allowadd');
+    document.getElementById('btnSaveInvoice').disabled = !hasPerm('allowadd') && !document.getElementById('editInvoiceId').value;
+
+    ['btnDriverNew', 'btnDriverSave', 'btnDriverEdit', 'btnDriverDelete'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !canDriver; });
+    document.getElementById('btnDriverStatus').disabled = !canDriverStatus;
+    if (!canDriverStatus) document.getElementById('statusUpdatePanel').style.display = 'none';
+
+    document.getElementById('btnUploadLogoLabel').style.display = hasPerm('allowlogos') ? 'inline-flex' : 'none';
+    document.getElementById('btnResetLogos').style.display = hasPerm('allowlogos') ? 'inline-flex' : 'none';
+    document.getElementById('reportLogoStrip').style.display = hasPerm('allowlogos') ? 'flex' : 'none';
+
+    const canExport = hasPerm('allowexport');
+    ['btnPrintInvoiceTop', 'btnPrintFoundInvoice', 'btnPrintInvoiceFooter', 'btnExportRepCsv', 'btnPrintRep', 'btnModalExportCsv', 'btnModalPrint'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !canExport; });
+
+    renderUsersSelect();
+    document.getElementById('invoiceCreatedByDisplay').textContent = u.User;
+    document.getElementById('rcptCreatedBy').textContent = u.User;
+    renderDashboard(); renderInvoices(); showReport(activeReport);
+  }
+
+  function renderDashboard() {
+    const today = getTodayDate(); const u = getActiveUser();
+    document.getElementById('dashTodayPill').textContent = 'التاريخ: ' + today; document.getElementById('dashTodayTag').textContent = today; document.getElementById('dashUserPill').textContent = `User: ${u.User} (${u.rule})`;
+    document.getElementById('kpiTotalTrips').textContent = invoices.length;
+    document.getElementById('kpiTotalPax').textContent = invoices.reduce((s, i) => s + (Number(i.passengerscount) || 0), 0);
+    document.getElementById('kpiTotalBags').textContent = invoices.reduce((s, i) => s + (Number(i.totalbags) || 0), 0);
+    const todayList = invoices.filter(i => i.tripdate === today);
+    document.getElementById('kpiTodayTrips').textContent = todayList.length;
+    document.getElementById('kpiTodayPax').textContent = todayList.reduce((s, i) => s + (Number(i.passengerscount) || 0), 0);
+    document.getElementById('kpiTodayBags').textContent = todayList.reduce((s, i) => s + (Number(i.totalbags) || 0), 0);
+    const jedToday = todayList.filter(i => (i.destinationfrom || '').trim() === 'جدة');
+    document.getElementById('kpiJedMakka').textContent = jedToday.filter(i => Number(i.Check1) === 1).length;
+    document.getElementById('kpiJedSwiss').textContent = jedToday.filter(i => Number(i.Check1) === 2).length;
+    document.getElementById('kpiJedSGS').textContent = jedToday.filter(i => Number(i.Check1) === 4).length;
+    document.getElementById('kpiJedOther').textContent = jedToday.filter(i => Number(i.Check1) === 3).length;
+    const medToday = todayList.filter(i => (i.destinationfrom || '').trim() === 'المدينة المنورة');
+    document.getElementById('kpiMedMakka').textContent = medToday.filter(i => Number(i.Check1) === 1).length;
+    document.getElementById('kpiMedSwiss').textContent = medToday.filter(i => Number(i.Check1) === 2).length;
+    document.getElementById('kpiMedSGS').textContent = medToday.filter(i => Number(i.Check1) === 4).length;
+    document.getElementById('kpiMedOther').textContent = medToday.filter(i => Number(i.Check1) === 3).length;
+    const last10 = [...invoices].sort((a, b) => Number(b.autoid) - Number(a.autoid)).slice(0, 10);
+    document.getElementById('dashLast10Body').innerHTML = last10.length ? last10.map(inv => `<tr><td><strong>${formatInvoiceNumber(inv.autoid)}</strong></td><td>${inv.tripdate}</td><td>${inv.driver || '-'}</td><td>${inv.destinationto || inv.destinationfrom || '-'}</td><td>${inv.passengerscount || 0}</td><td><strong>${inv.totalbags || 0}</strong></td><td class="no-print"><button type="button" class="btn btn-outline" onclick="openInvoiceFromDashboard(${inv.autoid})">فتح</button></td></tr>`).join('') : '<tr><td colspan="7">لا توجد فواتير مسجلة</td></tr>';
+  }
+
+  function openInvoicesTab() { switchTab('tab-invoices', document.getElementById('nav-invoices')); }
+  function openNewInvoiceFromDashboard() { resetInvoiceForm(); openInvoicesTab(); }
+  function openInvoiceFromDashboard(autoid) { const inv = invoices.find(i => Number(i.autoid) === Number(autoid)); if (!inv) return; openInvoicesTab(); loadInvoiceIntoForm(inv); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  function switchTab(tabId, btn) {
+    if (!isAuthenticated) return;
+    closeQuickMenu();
+    if (tabId === 'tab-dashboard' && !hasPerm('allowdashboard')) { tabId = 'tab-invoices'; btn = document.getElementById('nav-invoices'); }
+    if (tabId === 'tab-drivers' && !hasPerm('allowdriver') && !hasPerm('allowdriverstatus')) return;
+    if (tabId === 'tab-reports' && !hasPerm('allowreport')) return;
+    if (tabId === 'tab-users' && !hasPerm('allowusers')) return;
+
+    const shell = document.querySelector('.app-shell');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('aside.sidebar button').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (shell) shell.classList.toggle('sidebar-hidden', tabId !== 'tab-dashboard');
+    if (tabId === 'tab-dashboard') renderDashboard();
+    if (tabId === 'tab-reports') showReport(activeReport);
+    if (tabId === 'tab-users') renderUsersTable();
+  }
+
+  function normalizeArabicName(name) { return name.trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' '); }
+  function getNextDriverId() { return Math.max(0, ...drivers.map(d => Number(d.id) || 0)) + 1; }
+
+  function newDriverForm() { if (!hasPerm('allowdriver')) return; document.getElementById('drvId').value = getNextDriverId(); document.getElementById('drvName').value = ''; document.getElementById('drvPhone').value = ''; document.getElementById('drvCar').value = ''; document.getElementById('drvSub').value = 'جدة'; document.getElementById('drvStatus').value = 'متاح'; document.getElementById('drvActive').checked = true; document.getElementById('driverAlert').className = 'alert'; }
+  function loadDriverIntoForm(drv) { if (!drv) return; document.getElementById('drvId').value = drv.id; document.getElementById('drvName').value = drv.fullName; document.getElementById('drvPhone').value = drv.phone; document.getElementById('drvCar').value = drv.car; document.getElementById('drvSub').value = drv.sub || 'جدة'; document.getElementById('drvStatus').value = drv.status || 'متاح'; document.getElementById('drvActive').checked = drv.active !== false; document.getElementById('reportSingleDriverSelect').value = drv.fullName; }
+  function searchDriverRecord() { const q = document.getElementById('driverSearchInput').value.trim(); const alertBox = document.getElementById('driverAlert'); const found = drivers.find(d => String(d.id) === q) || drivers.find(d => normalizeArabicName(d.fullName).includes(normalizeArabicName(q))); if (!found) { alertBox.textContent = 'لم يتم العثور على سائق.'; alertBox.className = 'alert error'; return; } loadDriverIntoForm(found); alertBox.textContent = `تم عرض السائق #${found.id}.`; alertBox.className = 'alert success'; }
+  async function saveDriverRecord() {
+    const alertBox = document.getElementById('driverAlert');
+    if (!hasPerm('allowdriver')) { alertBox.textContent = 'لا تملك صلاحية إدارة السائقين.'; alertBox.className = 'alert error'; return; }
+    const id = Number(document.getElementById('drvId').value) || getNextDriverId();
+    const fullName = document.getElementById('drvName').value.trim(); const phone = document.getElementById('drvPhone').value.trim(); const car = document.getElementById('drvCar').value.trim();
+    if (!fullName || !phone || !car) { alertBox.textContent = 'أكمل بيانات السائق.'; alertBox.className = 'alert error'; return; }
+    const existingIdx = drivers.findIndex(d => Number(d.id) === id);
+    const rec = { id, fullName, phone, car, sub: document.getElementById('drvSub').value, status: document.getElementById('drvStatus').value, active: document.getElementById('drvActive').checked };
+    if (existingIdx >= 0) drivers[existingIdx] = rec; else drivers.push(rec);
+    try { await upsertDriverCloud(rec); } catch (e) { console.error(e); }
+    renderDriversSelect(); renderDriversTable(); alertBox.textContent = 'تم حفظ بيانات السائق سحابيًا.'; alertBox.className = 'alert success';
+  }
+  function focusDriverForEdit() { if (!hasPerm('allowdriver')) return; document.getElementById('drvName').focus(); }
+  async function deleteDriverRecord() {
+    if (!hasPerm('allowdriver')) return;
+    const id = Number(document.getElementById('drvId').value);
+    drivers = drivers.filter(d => Number(d.id) !== id);
+    try { await sbRest(`drivers?id=eq.${id}`, { method: 'DELETE' }); } catch (e) { console.error(e); }
+    renderDriversSelect(); renderDriversTable(); newDriverForm();
+  }
+  function openStatusModal() {
+    if (!hasPerm('allowdriverstatus')) { alert('لا تملك صلاحية تحديث حالة سائق.'); return; }
+    document.getElementById('statusUpdatePanel').style.display = 'block';
+    const currentInvDriver = document.getElementById('driverSelect').value;
+    if (currentInvDriver) { const drv = drivers.find(d => d.fullName === currentInvDriver); if (drv) document.getElementById('statusDriverSelect').value = String(drv.id); }
+    syncStatusPanelDriver();
+  }
+  function syncStatusPanelDriver() { const drv = drivers.find(d => String(d.id) === document.getElementById('statusDriverSelect').value); if (drv) document.getElementById('statusNewValue').value = drv.status; }
+  async function saveDriverStatusUpdate() {
+    if (!hasPerm('allowdriverstatus')) return;
+    const drv = drivers.find(d => String(d.id) === document.getElementById('statusDriverSelect').value);
+    if (!drv) return;
+    drv.status = document.getElementById('statusNewValue').value;
+    try { await upsertDriverCloud(drv); } catch (e) { console.error(e); }
+    renderDriversSelect(); renderDriversTable();
+    document.getElementById('statusUpdatePanel').style.display = 'none';
+    const alertBox = document.getElementById('driverAlert');
+    if (alertBox) { alertBox.textContent = `تم تحديث حالة السائق (${drv.fullName}) إلى: ${drv.status}.`; alertBox.className = 'alert success'; }
+  }
+
+  function renderDriversSelect() {
+    const options = drivers.map(d => `<option value="${d.fullName}">${d.fullName} (${d.status})</option>`).join('');
+    document.getElementById('driverSelect').innerHTML = '<option value="">-- اختر السائق --</option>' + options;
+    document.getElementById('reportSingleDriverSelect').innerHTML = drivers.map(d => `<option value="${d.fullName}">${d.fullName}</option>`).join('');
+    document.getElementById('statusDriverSelect').innerHTML = drivers.map(d => `<option value="${d.id}">${d.id} - ${d.fullName} (${d.status})</option>`).join('');
+  }
+  function renderDriversTable() {
+    document.getElementById('driversTableBody').innerHTML = drivers.map(d => `<tr><td><strong>${d.id}</strong></td><td><strong>${d.fullName}</strong></td><td>${d.phone}</td><td>${d.car}</td><td>${d.sub || '-'}</td><td><span class="badge ${d.status === 'داخل الموقع' || d.status === 'متاح' ? 'badge-ok' : 'badge-out'}">${d.status}</span></td><td>${d.active === false ? 'غير نشط' : '✓'}</td><td class="no-print"><button class="btn btn-outline" onclick='loadDriverIntoForm(${JSON.stringify(d)})'>اختيار</button></td></tr>`).join('');
+  }
+
+  function renderSingleDriverReport() {
+    const selectedName = document.getElementById('reportSingleDriverSelect').value;
+    const drv = drivers.find(d => d.fullName === selectedName);
+    openDriverReportsModal(selectedName || '', drv ? drv.sub : 'الكل');
+    document.getElementById('modalReportMode').value = 'single';
+    renderModalDriverReport();
+  }
+
+  function renderAllDriversReport() {
+    const branch = document.getElementById('reportAllDriversBranch').value || 'الكل';
+    openDriverReportsModal('', branch);
+    document.getElementById('modalReportMode').value = 'all';
+    document.getElementById('modalBranchFilter').value = branch;
+    renderModalDriverReport();
+  }
+
+  function printDriverReportOnly() {
+    if (!hasPerm('allowexport')) return;
+    const branch = document.getElementById('reportAllDriversBranch').value || 'الكل';
+    openDriverReportsModal('', branch);
+    document.getElementById('modalReportMode').value = 'all';
+    document.getElementById('modalBranchFilter').value = branch;
+    printModalDriverReport();
+  }
+
+  function getLastDriverInvoice(driverName) {
+    const target = normalizeArabicName(driverName || '');
+    const matching = invoices.filter(inv => normalizeArabicName(inv.driver || '') === target);
+    if (!matching.length) return null;
+    matching.sort((a, b) => (Number(b.autoid) || 0) - (Number(a.autoid) || 0) || String(b.leavingtime || '').localeCompare(String(a.leavingtime || '')));
+    return matching[0];
+  }
+  function buildDriverStatusWarning(drv, actionVerb = 'إدراج بياناته') {
+    const currentStatus = (drv.status || '').trim() || 'غير محددة';
+    const lastInv = getLastDriverInvoice(drv.fullName);
+    const lastInvoicePart = lastInv ? `خرج بالفاتورة رقم (${formatInvoiceNumber(lastInv.autoid)})` : 'لم يتم تسجيل خروج سابق له في الفواتير';
+    return `تنبيه: السائق (${drv.fullName}) حالته الحالية هي "${currentStatus}"، وقد ${lastInvoicePart}. هل عاد هذا السائق إلى الموقع؟ لا يمكن ${actionVerb} في الفاتورة؛ يرجى تعديل حالة السائق إلى (متاح) إذا كنت متأكدًا من تواجده لديك بالموقع.`;
+  }
+  function fillDriverInfo() {
+    const selectEl = document.getElementById('driverSelect'); const phoneEl = document.getElementById('driverphone'); const plateEl = document.getElementById('carplate'); const alertBox = document.getElementById('invoiceAlert');
+    const selectedName = selectEl.value;
+    if (!selectedName) { phoneEl.value = ''; plateEl.value = ''; return; }
+    const drv = drivers.find(d => d.fullName === selectedName);
+    if (!drv) { phoneEl.value = ''; plateEl.value = ''; return; }
+    if ((drv.status || '').trim() !== 'متاح') {
+      const msg = buildDriverStatusWarning(drv, 'إدراج بياناته');
+      selectEl.value = ''; phoneEl.value = ''; plateEl.value = '';
+      if (alertBox) { alertBox.textContent = msg; alertBox.className = 'alert error'; }
+      syncReceiptPreview(); alert(msg); return;
+    }
+    if (alertBox && alertBox.classList.contains('error')) { alertBox.className = 'alert'; alertBox.textContent = ''; }
+    phoneEl.value = drv.phone || ''; plateEl.value = drv.car || '';
+  }
+
+  function addBagRow(count = 0, color = '', hotel = '') { const tr = document.createElement('tr'); tr.innerHTML = `<td><input type="number" class="bag-count" min="0" value="${count}" oninput="recalcTotalBags();syncReceiptPreview();" style="width:90px;text-align:center;" /></td><td><input type="text" class="bag-color" value="${color}" oninput="syncReceiptPreview()" /></td><td><input type="text" class="bag-hotel" value="${hotel}" oninput="syncReceiptPreview()" /></td><td class="no-print"><button type="button" class="btn btn-danger" onclick="this.closest('tr').remove();recalcTotalBags();syncReceiptPreview();">حذف</button></td>`; document.getElementById('bagsTableBody').appendChild(tr); recalcTotalBags(); syncReceiptPreview(); }
+  function recalcTotalBags() { let sum = 0; document.querySelectorAll('.bag-count').forEach(i => sum += Number(i.value) || 0); document.getElementById('totalbags').value = sum; }
+
+  function syncReceiptPreview(orderOverride) {
+    const editId = Number(document.getElementById('editInvoiceId').value);
+    const nextOrder = orderOverride || editId || getNextInvoiceNumber();
+    const code = Number(document.getElementById('Check1').value);
+    document.getElementById('rcptOrderNo').textContent = formatInvoiceNumber(nextOrder);
+    const trip = document.getElementById('trip').value.trim() || '-'; const dateVal = document.getElementById('tripdate').value || getTodayDate(); const country = document.getElementById('Country').value.trim() || '-'; const airport = document.getElementById('airportcode').value.trim() || '-';
+    document.getElementById('rcptFlightEn').textContent = trip; document.getElementById('rcptFlightAr').textContent = trip; document.getElementById('rcptDateEn').textContent = dateVal; document.getElementById('rcptDateAr').textContent = dateVal; document.getElementById('rcptCountryEn').textContent = country; document.getElementById('rcptCountryAr').textContent = country; document.getElementById('rcptAirportEn').textContent = airport; document.getElementById('rcptAirportAr').textContent = airport;
+    document.getElementById('rcptArrivalCity').textContent = document.getElementById('destinationfrom').value || '-'; document.getElementById('rcptOriginPoint').textContent = document.getElementById('destinationfrom2').value.trim() || '-'; document.getElementById('rcptDestTo').textContent = document.getElementById('destinationto').value.trim() || '-'; document.getElementById('rcptPax').textContent = document.getElementById('passengerscount').value || 0; document.getElementById('rcptTime').textContent = document.getElementById('leavingtime').value || getNowDateTimeStamp(); document.getElementById('rcptBags').textContent = document.getElementById('totalbags').value || 0;
+    document.getElementById('rcptDriverName').textContent = document.getElementById('driverSelect').value || '....................'; document.getElementById('rcptDriverPhone').textContent = document.getElementById('driverphone').value || '-'; document.getElementById('rcptCarPlate').textContent = document.getElementById('carplate').value || '-';
+    document.getElementById('rcptMissionRepName').textContent = document.getElementById('missionRepName').value.trim() || '....................'; document.getElementById('rcptMissionRepPhone').textContent = document.getElementById('missionRepPhone').value.trim() || '-';
+    document.getElementById('rcptProvider').textContent = document.getElementById('sprovider').value.trim() || '-'; document.getElementById('rcptProviderPhone').textContent = document.getElementById('sproviderphone').value.trim() ? `جوال: ${document.getElementById('sproviderphone').value.trim()}` : '';
+    const locks = [document.getElementById('lock1').value.trim(), document.getElementById('lock2').value.trim(), document.getElementById('lock3').value.trim()].filter(Boolean);
+    document.getElementById('rcptLocks').textContent = locks.length ? locks.join(' / ') : 'لا توجد أقفال مدخلة'; document.getElementById('rcptLockNotes').textContent = document.getElementById('locknotes').value.trim() ? `ملاحظات: ${document.getElementById('locknotes').value.trim()}` : ''; document.getElementById('rcptSigDate').textContent = dateVal;
+    const bagRows = Array.from(document.querySelectorAll('#bagsTableBody tr')).map(tr => ({ count: Number(tr.querySelector('.bag-count').value) || 0, color: tr.querySelector('.bag-color').value.trim(), hotel: tr.querySelector('.bag-hotel').value.trim() })).filter(r => r.count || r.color || r.hotel);
+    document.getElementById('rcptBagsBody').innerHTML = bagRows.length ? bagRows.map(r => `<tr><td><strong>${r.count}</strong></td><td>${r.color||'-'}</td><td>${r.hotel||'-'}</td><td></td></tr>`).join('') : '<tr><td>-</td><td>-</td><td>لا توجد تفاصيل حقائب مسجلة</td><td></td></tr>';
+    [{ card: 'chkMakka', mark: 'markMakka', active: code === 1 }, { card: 'chkSwiss', mark: 'markSwiss', active: code === 2 }, { card: 'chkSGS', mark: 'markSGS', active: code === 4 }, { card: 'chkOther', mark: 'markOther', active: code === 3 }].forEach(({ card, mark, active }) => { document.getElementById(card).classList.toggle('checked', active); document.getElementById(mark).textContent = active ? '✓' : ''; });
+    setSafeImage(document.getElementById('rcptServiceLogo'), logoForServiceCode(code), serviceKeyFromCode(code));
+    updateNextInvoiceBadge();
+  }
+
+  function printInvoiceSheet() { if (!hasPerm('allowexport')) return; syncReceiptPreview(); document.body.classList.add('printing-invoice'); window.print(); setTimeout(() => document.body.classList.remove('printing-invoice'), 400); }
+  function printCenterReport() { if (!hasPerm('allowexport')) return; const isService = ['makka','swissport','sgs','other'].includes(activeReport); if (isService) document.body.classList.add('printing-service-report'); window.print(); setTimeout(() => document.body.classList.remove('printing-service-report'), 400); }
+
+  function lookupInvoiceByNumber() {
+    const num = parseInvoiceNumberInput(document.getElementById('lookupInvoiceId').value);
+    const alertBox = document.getElementById('invoiceAlert');
+    const inv = invoices.find(i => Number(i.autoid) === num);
+    if (!inv) {
+      const deleted = deletedInvoicesLog.find(d => Number(d.autoid) === num);
+      if (deleted) { alertBox.textContent = `ملحوظة: الفاتورة رقم (${formatInvoiceNumber(deleted.autoid)}) تم حذفها بتاريخ ${deleted.deletedAt} بواسطة (${deleted.deletedBy}) ولا يُعاد استخدام رقمها.`; alertBox.className = 'alert error'; return; }
+      alertBox.textContent = 'لم يتم العثور على الفاتورة.'; alertBox.className = 'alert error'; return;
+    }
+    lastFoundInvoiceId = inv.autoid; loadInvoiceIntoForm(inv); alertBox.textContent = `تم عرض الفاتورة #${formatInvoiceNumber(inv.autoid)} (v${inv.version || 1}).`; alertBox.className = 'alert success';
+  }
+  function printFoundInvoice() { const num = parseInvoiceNumberInput(document.getElementById('lookupInvoiceId').value) || lastFoundInvoiceId; const inv = invoices.find(i => Number(i.autoid) === num); if (!inv) return; loadInvoiceIntoForm(inv); printInvoiceSheet(); }
+
+  function loadInvoiceIntoForm(inv) {
+    const prevEditId = Number(document.getElementById('editInvoiceId').value);
+    if (prevEditId && prevEditId !== Number(inv.autoid)) setInvoiceSoftLock(prevEditId, null);
+
+    editingInvoiceVersion = Number(inv.version) || 1;
+    document.getElementById('editInvoiceId').value = inv.autoid;
+    document.getElementById('invoiceFormTitle').textContent = `تعديل / عرض الفاتورة #${formatInvoiceNumber(inv.autoid)}`;
+    document.getElementById('trip').value = inv.trip; document.getElementById('tripdate').value = inv.tripdate;
+    document.getElementById('destinationfrom').value = inv.destinationfrom || ''; document.getElementById('destinationfrom2').value = inv.destinationfrom2;
+    document.getElementById('destinationto').value = inv.destinationto; document.getElementById('Country').value = inv.Country;
+    document.getElementById('airportcode').value = inv.airportcode; document.getElementById('passengerscount').value = inv.passengerscount;
+    document.getElementById('leavingtime').value = inv.leavingtime; document.getElementById('driverSelect').value = inv.driver;
+    document.getElementById('driverphone').value = inv.driverphone; document.getElementById('carplate').value = inv.carplate;
+    document.getElementById('Check1').value = inv.Check1; document.getElementById('sprovider').value = inv.sprovider;
+    document.getElementById('sproviderphone').value = inv.sproviderphone || ''; document.getElementById('missionRepName').value = inv.missionRepName || '';
+    document.getElementById('missionRepPhone').value = inv.missionRepPhone || ''; document.getElementById('lock1').value = inv.lock1 || '';
+    document.getElementById('lock2').value = inv.lock2 || ''; document.getElementById('lock3').value = inv.lock3 || '';
+    document.getElementById('locknotes').value = inv.locknotes || ''; document.getElementById('invoiceCreatedByDisplay').textContent = inv.createdby;
+    syncInvoiceServiceLogo(); document.getElementById('bagsTableBody').innerHTML = '';
+    (inv.bags || []).forEach(b => addBagRow(b.partscount, b.partscolor, b.hotelname));
+    setInvoiceSoftLock(inv.autoid, getActiveUser().User);
+    syncReceiptPreview(inv.autoid);
+  }
+
+  function resetInvoiceForm() {
+    const prevEditId = Number(document.getElementById('editInvoiceId').value);
+    if (prevEditId) setInvoiceSoftLock(prevEditId, null);
+    editingInvoiceVersion = 1;
+    document.getElementById('invoiceForm').reset(); document.getElementById('editInvoiceId').value = '';
+    document.getElementById('invoiceFormTitle').textContent = 'إدخال فاتورة رحلة جديدة';
+    document.getElementById('tripdate').value = getTodayDate(); document.getElementById('leavingtime').value = getNowDateTimeStamp();
+    document.getElementById('invoiceCreatedByDisplay').textContent = getActiveUser().User;
+    document.getElementById('bagsTableBody').innerHTML = ''; addBagRow(0, '', '');
+    syncInvoiceServiceLogo(); syncReceiptPreview(); document.getElementById('invoiceAlert').className = 'alert';
+  }
+
+  function canEditInvoice(inv) { if (!hasPerm('allowedit')) return false; return hasPerm('alloweditold') || inv.tripdate === getTodayDate(); }
+  function editInvoice(autoid) { const inv = invoices.find(i => i.autoid === autoid); const alertBox = document.getElementById('invoiceAlert'); if (!inv || !canEditInvoice(inv)) { alertBox.textContent = 'غير مسموح: لا تملك صلاحية تعديل هذه الفاتورة.'; alertBox.className = 'alert error'; return; } loadInvoiceIntoForm(inv); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  async function deleteInvoice(autoid) {
+    if (!hasPerm('allowdel')) return;
+    const target = invoices.find(i => Number(i.autoid) === Number(autoid));
+    if (!target) return;
+    const formatted = formatInvoiceNumber(target.autoid);
+    const reason = prompt(`ملحوظة حذف الفاتورة رقم ${formatted} (لن يُعاد استخدام الرقم ولن تُرحّل الفواتير التالية):`, `تم حذف الفاتورة رقم ${formatted} ولا يُعاد استخدام رقمها`);
+    if (reason === null) return;
+    const u = getActiveUser();
+    const deletedEntry = {
+      autoid: Number(target.autoid), formattedNo: formatted, trip: target.trip || '-', tripdate: target.tripdate || '-',
+      driver: target.driver || '-', totalbags: Number(target.totalbags) || 0,
+      note: (reason || '').trim() || `تم حذف الفاتورة رقم ${formatted} ولا يُعاد استخدام رقمها`,
+      deletedBy: u ? u.User : 'نظام', deletedAt: getNowDateTimeStamp()
+    };
+
+    try {
+      await sbRest('deleted_invoices', {
+        method: 'POST',
+        body: JSON.stringify([{
+          autoid: deletedEntry.autoid, formatted_no: deletedEntry.formattedNo, trip: deletedEntry.trip,
+          tripdate: deletedEntry.tripdate, driver: deletedEntry.driver, totalbags: deletedEntry.totalbags,
+          note: deletedEntry.note, deleted_by: deletedEntry.deletedBy, deleted_at: deletedEntry.deletedAt
+        }])
+      });
+      await sbRest(`invoices?autoid=eq.${Number(autoid)}`, { method: 'DELETE' });
+    } catch (e) { console.error(e); }
+
+    invoices = invoices.filter(i => Number(i.autoid) !== Number(autoid));
+    invoiceSeqCounter = computeInvoiceSequenceFloor();
+    deletedInvoicesLog.unshift(deletedEntry);
+    saveDeletedInvoicesLog();
+    const alertBox = document.getElementById('invoiceAlert');
+    alertBox.textContent = `تم حذف الفاتورة رقم ${formatted} وتسجيل ملحوظة بعدم إعادة استخدام الرقم سحابيًا.`;
+    alertBox.className = 'alert error';
+    renderInvoices(); renderDashboard(); updateNextInvoiceBadge(); syncReceiptPreview();
+  }
+
+  async function saveInvoice(e) {
+    e.preventDefault(); const editId = Number(document.getElementById('editInvoiceId').value); const alertBox = document.getElementById('invoiceAlert');
+    if (!editId && !hasPerm('allowadd')) { alertBox.textContent = 'لا تملك صلاحية إضافة فواتير.'; alertBox.className = 'alert error'; return; }
+    if (editId && !hasPerm('allowedit')) { alertBox.textContent = 'لا تملك صلاحية تعديل الفواتير.'; alertBox.className = 'alert error'; return; }
+    const destFrom = document.getElementById('destinationfrom').value; if (!destFrom) { alertBox.textContent = 'يرجى تحديد جهة القدوم.'; alertBox.className = 'alert error'; return; }
+
+    if (cloudOnline) {
+      try {
+        const freshDrivers = await sbRest('drivers?order=id.asc');
+        if (Array.isArray(freshDrivers)) {
+          drivers = freshDrivers.map(d => ({
+            id: Number(d.id), fullName: d.full_name, phone: d.phone || '', car: d.car || '',
+            sub: d.sub || 'جدة', status: d.status || 'متاح', active: d.active !== false
+          }));
+        }
+      } catch {}
+    }
+
+    const selectedDriver = drivers.find(d => d.fullName === document.getElementById('driverSelect').value);
+    if (!editId && (!selectedDriver || (selectedDriver.status || '').trim() !== 'متاح')) {
+      const msg = selectedDriver ? buildDriverStatusWarning(selectedDriver, 'حفظ الفاتورة') : 'لا يمكن حفظ الفاتورة: يجب اختيار سائق حالته (متاح).';
+      alertBox.textContent = msg; alertBox.className = 'alert error'; alert(msg); return;
+    }
+
+    const nowStamp = getNowDateTimeStamp(); const existing = invoices.find(i => i.autoid === editId); const bags = [];
+    document.querySelectorAll('#bagsTableBody tr').forEach(tr => { const partscount = Number(tr.querySelector('.bag-count').value) || 0; const partscolor = tr.querySelector('.bag-color').value.trim(); const hotelname = tr.querySelector('.bag-hotel').value.trim(); if (partscount || partscolor || hotelname) bags.push({ partscount, partscolor, hotelname }); });
+
+    const assignedId = editId ? editId : getNextInvoiceNumber();
+    const record = {
+      autoid: assignedId, version: editId ? editingInvoiceVersion : 1,
+      trip: document.getElementById('trip').value.trim(), tripdate: existing ? existing.tripdate : getTodayDate(),
+      destinationfrom: destFrom, destinationfrom2: document.getElementById('destinationfrom2').value.trim(), destinationto: document.getElementById('destinationto').value.trim(), Country: document.getElementById('Country').value.trim(),
+      airportcode: document.getElementById('airportcode').value.trim(), passengerscount: Number(document.getElementById('passengerscount').value) || 0, leavingtime: nowStamp, driver: document.getElementById('driverSelect').value,
+      driverphone: document.getElementById('driverphone').value, carplate: document.getElementById('carplate').value, Check1: Number(document.getElementById('Check1').value), sprovider: document.getElementById('sprovider').value.trim(),
+      sproviderphone: document.getElementById('sproviderphone').value.trim(), missionRepName: document.getElementById('missionRepName').value.trim(), missionRepPhone: document.getElementById('missionRepPhone').value.trim(), totalbags: Number(document.getElementById('totalbags').value) || 0,
+      lock1: document.getElementById('lock1').value.trim(), lock2: document.getElementById('lock2').value.trim(), lock3: document.getElementById('lock3').value.trim(), locknotes: document.getElementById('locknotes').value.trim(),
+      createdby: existing ? existing.createdby : getActiveUser().User, bags
+    };
+
+    try {
+      const saveRes = await upsertInvoiceCloud(record, Boolean(editId), editingInvoiceVersion);
+      if (saveRes && saveRes.conflict) {
+        const msg = `تعارض تعديل: تم تعديل الفاتورة #${formatInvoiceNumber(record.autoid)} بواسطة مستخدم آخر (النسخة الحالية v${saveRes.latestVersion}). سيتم تحديث البيانات الآن.`;
+        alertBox.textContent = msg; alertBox.className = 'alert error'; alert(msg);
+        await syncFromCloud(false);
+        const latest = invoices.find(i => Number(i.autoid) === Number(record.autoid));
+        if (latest) loadInvoiceIntoForm(latest);
+        return;
+      }
+      if (!editId && selectedDriver) {
+        selectedDriver.status = 'في رحلة';
+        await upsertDriverCloud(selectedDriver);
+      }
+      setCloudBadge(true, '☁️ سحابي متصل');
+    } catch (err) {
+      console.error(err);
+      setCloudBadge(false, '⚠️ غير متصل بالسحابة — اضغط لإعادة المحاولة');
+      alertBox.textContent = 'تعذر الحفظ على السحابة: ' + err.message;
+      alertBox.className = 'alert error';
+      return;
+    }
+
+    if (editId) {
+      invoices = invoices.map(i => i.autoid === editId ? record : i);
+    } else {
+      invoices.unshift(record);
+      invoiceSeqCounter = Math.max(invoiceSeqCounter, assignedId);
+      try { localStorage.setItem(INVOICE_SEQ_KEY, String(invoiceSeqCounter)); } catch {}
+    }
+    resetInvoiceForm(); syncReceiptPreview(record.autoid);
+    alertBox.textContent = `تم حفظ الفاتورة #${formatInvoiceNumber(record.autoid)} (v${record.version || 1}) سحابيًا.`;
+    alertBox.className = 'alert success';
+    renderDriversSelect(); renderDriversTable(); renderInvoices(); renderDashboard(); updateNextInvoiceBadge();
+  }
+
+  function formatLocks(inv) { const arr = [inv.lock1, inv.lock2, inv.lock3].filter(Boolean); return arr.length ? arr.join(' / ') : '-'; }
+  function renderDeletedInvoicesLog() {
+    const summaryEl = document.getElementById('deletedInvoicesSummary');
+    const bodyEl = document.getElementById('deletedInvoicesBody');
+    if (!deletedInvoicesLog.length) {
+      summaryEl.textContent = 'ملحوظة عدم إعادة استخدام الأرقام: لا توجد فواتير محذوفة حتى الآن.';
+      bodyEl.innerHTML = '<tr><td colspan="8">لا توجد ملحوظات فواتير محذوفة</td></tr>';
+      return;
+    }
+    const nums = deletedInvoicesLog.map(d => formatInvoiceNumber(d.autoid)).join(' ، ');
+    summaryEl.textContent = `تنبيه تشغيلي: تم حذف (${deletedInvoicesLog.length}) فاتورة بأرقام: [${nums}] — أرقامها ملغاة ولا يُعاد استخدامها ولا تُرحّل الفواتير التالية مكانها.`;
+    bodyEl.innerHTML = deletedInvoicesLog.map(d => `
+      <tr>
+        <td><span class="badge badge-del">${formatInvoiceNumber(d.autoid)}</span></td>
+        <td>${d.trip || '-'}</td><td>${d.tripdate || '-'}</td><td>${d.driver || '-'}</td><td>${d.totalbags || 0}</td>
+        <td style="text-align:right;"><strong>${d.note}</strong></td><td>${d.deletedBy || '-'}</td><td>${d.deletedAt || '-'}</td>
+      </tr>`).join('');
+  }
+
+  function renderInvoices() {
+    const q = document.getElementById('invoiceSearch').value.trim().toLowerCase();
+    const rows = invoices.filter(i => !q || [formatInvoiceNumber(i.autoid), String(i.autoid), i.trip, i.Country, i.airportcode, i.destinationfrom, i.driver, i.createdby].some(v => (v || '').toLowerCase().includes(q)));
+    document.getElementById('invoicesListBody').innerHTML = rows.map(inv => {
+      const lockBadge = inv.lockedBy ? `<span class="badge badge-out" title="قيد التعديل">🔒 ${inv.lockedBy}</span>` : '';
+      return `<tr><td><strong>${formatInvoiceNumber(inv.autoid)}</strong></td><td><span class="badge badge-info">v${inv.version || 1}</span> ${lockBadge}</td><td>${inv.trip}</td><td>${inv.tripdate}</td><td>${inv.destinationfrom || '-'}</td><td>${inv.destinationfrom2}</td><td>${inv.Country}</td><td>${inv.airportcode || '-'}</td><td>${serviceLabel(inv.Check1)}</td><td>${inv.driver}</td><td>${inv.leavingtime}</td><td><strong>${inv.totalbags}</strong></td><td>${formatLocks(inv)}</td><td>${inv.locknotes || '-'}</td><td>${inv.createdby}</td><td class="no-print" style="white-space:nowrap;"><button class="btn btn-outline" ${canEditInvoice(inv) ? '' : 'disabled'} onclick="editInvoice(${inv.autoid})">تعديل</button> <button class="btn btn-danger" ${hasPerm('allowdel') ? '' : 'disabled'} onclick="deleteInvoice(${inv.autoid})">حذف</button></td></tr>`;
+    }).join('');
+    renderDeletedInvoicesLog();
+  }
+
+  function getFilteredReportInvoices() { const dest = document.getElementById('reportDestinationFilter').value; return dest === 'الكل' ? invoices : invoices.filter(i => (i.destinationfrom || '').trim() === dest); }
+  function showReport(type) {
+    const note = document.getElementById('reportPermissionNote');
+    if (!hasPerm('allowreport')) { note.textContent = 'لا تملك صلاحية عرض التقارير.'; note.style.display = 'block'; document.getElementById('reportContainer').innerHTML = ''; return; }
+    note.style.display = 'none'; activeReport = type;
+    const destFilter = document.getElementById('reportDestinationFilter').value; const filtered = getFilteredReportInvoices();
+    const titleEl = document.getElementById('currentReportTitle'); const subEl = document.getElementById('currentReportSubtitle'); const container = document.getElementById('reportContainer');
+    setSafeImage(document.getElementById('reportRightLogoImg'), LOGOS.almamoura, 'almamoura');
+
+    if (type === 'nationality') {
+      setSafeImage(document.getElementById('reportLeftLogoImg'), LOGOS.almamoura, 'almamoura');
+      titleEl.textContent = `تقرير الجنسيات المصنف — جهة القدوم: ${destFilter}`;
+      subEl.textContent = `تاريخ التقرير: ${TODAY}`;
+      const groups = [{ code: 1, name: 'طريق مكة' }, { code: 2, name: 'Swissport' }, { code: 4, name: 'SGS' }, { code: 3, name: 'أخرى' }];
+      let grandTrips = 0, grandPax = 0, grandBags = 0;
+      const byCountryGrand = {};
+
+      const groupCardsHtml = groups.map(grp => {
+        const list = filtered.filter(i => Number(i.Check1) === grp.code);
+        const byC = {};
+        let grpTrips = 0, grpPax = 0, grpBags = 0;
+        list.forEach(inv => {
+          const c = (inv.Country || 'غير محدد').trim();
+          const pax = Number(inv.passengerscount) || 0; const bags = Number(inv.totalbags) || 0;
+          if (!byC[c]) byC[c] = { trips: 0, pax: 0, bags: 0 };
+          byC[c].trips += 1; byC[c].pax += pax; byC[c].bags += bags;
+          if (!byCountryGrand[c]) byCountryGrand[c] = { trips: 0, pax: 0, bags: 0 };
+          byCountryGrand[c].trips += 1; byCountryGrand[c].pax += pax; byCountryGrand[c].bags += bags;
+          grpTrips += 1; grpPax += pax; grpBags += bags;
+        });
+        grandTrips += grpTrips; grandPax += grpPax; grandBags += grpBags;
+        const entries = Object.entries(byC);
+        return `<div class="card" style="margin-top:14px;padding:14px;"><strong style="color:var(--primary);">${grp.name}</strong><table class="nationality-group-table" data-group="${grp.name}"><thead><tr><th>الجنسية</th><th>الرحلات</th><th>الركاب</th><th>الحقائب</th></tr></thead><tbody>${entries.map(([c, v]) => `<tr><td>${c}</td><td>${v.trips}</td><td>${v.pax}</td><td><strong>${v.bags}</strong></td></tr>`).join('') || '<tr><td colspan="4">لا توجد بيانات</td></tr>'}</tbody><tfoot><tr><td>إجمالي ${grp.name}</td><td>${grpTrips}</td><td>${grpPax}</td><td>${grpBags}</td></tr></tfoot></table></div>`;
+      }).join('');
+
+      const countryEntries = Object.entries(byCountryGrand).sort((a, b) => b[1].trips - a[1].trips || b[1].bags - a[1].bags);
+      const grandSummaryHtml = `<div class="card grand-summary-card" style="margin-top:18px;padding:16px;border:2px solid var(--primary);background:#f8fafc;"><strong style="color:var(--primary);display:block;margin-bottom:6px;">تجميع نهائي حسب الجنسيات (مجموع كل الخدمات) — جهة القدوم: ${destFilter}</strong><table class="nationality-grand-table" id="activeReportTable"><thead><tr><th>الجنسية</th><th>إجمالي الرحلات</th><th>إجمالي الركاب</th><th>إجمالي الحقائب</th></tr></thead><tbody>${countryEntries.map(([c, v]) => `<tr><td><strong>${c}</strong></td><td>${v.trips}</td><td>${v.pax}</td><td><strong>${v.bags}</strong></td></tr>`).join('') || '<tr><td colspan="4">لا توجد بيانات</td></tr>'}</tbody><tfoot><tr><td>الإجمالي الكلي</td><td>${grandTrips}</td><td>${grandPax}</td><td>${grandBags}</td></tr></tfoot></table><div style="margin-top:16px;padding-top:12px;border-top:2px dashed var(--border);"><strong style="color:var(--primary);font-size:1.05rem;display:block;margin-bottom:10px;">الإجمالي العام لنهاية التقرير (طريق مكة + Swissport + SGS + أخرى) — جهة القدوم: ${destFilter}</strong><div class="kpi-grid-3 grand-kpi-row"><div class="kpi-card gold"><div class="kpi-num">${grandTrips}</div><div class="kpi-lbl">إجمالي الرحلات</div></div><div class="kpi-card sky"><div class="kpi-num">${grandPax}</div><div class="kpi-lbl">إجمالي الركاب</div></div><div class="kpi-card emerald"><div class="kpi-num">${grandBags}</div><div class="kpi-lbl">إجمالي الحقائب</div></div></div></div></div>`;
+      container.innerHTML = groupCardsHtml + grandSummaryHtml;
+      return;
+    }
+
+    const svc = { makka: [1, LOGOS.makka, 'طريق مكة'], swissport: [2, LOGOS.swissport, 'Swissport'], sgs: [4, LOGOS.sgs, 'SGS'], other: [3, LOGOS.other, 'أخرى'] };
+    if (svc[type]) {
+      const [code, logo, name] = svc[type]; setSafeImage(document.getElementById('reportLeftLogoImg'), logo, serviceKeyFromCode(code)); titleEl.textContent = `تقرير ${name} — ${destFilter}`;
+      const list = filtered.filter(i => Number(i.Check1) === code);
+      const sumPax = list.reduce((s, i) => s + (Number(i.passengerscount) || 0), 0); const sumBags = list.reduce((s, i) => s + (Number(i.totalbags) || 0), 0);
+      container.innerHTML = `<table id="activeReportTable"><thead><tr><th>رقم</th><th>التاريخ</th><th>القدوم</th><th>الجنسية</th><th>السائق</th><th>الركاب</th><th>الحقائب</th></tr></thead><tbody>` + (list.map(i=>`<tr><td>${formatInvoiceNumber(i.autoid)}</td><td>${i.tripdate}</td><td>${i.destinationfrom}</td><td>${i.Country}</td><td>${i.driver}</td><td>${i.passengerscount}</td><td><strong>${i.totalbags}</strong></td></tr>`).join('') || '<tr><td colspan="7">لا توجد بيانات</td></tr>') + `</tbody><tfoot><tr><td colspan="5">إجمالي الرحلات: ${list.length}</td><td>${sumPax}</td><td>${sumBags}</td></tr></tfoot></table>`;
+      return;
+    }
+    setSafeImage(document.getElementById('reportLeftLogoImg'), LOGOS.almamoura, 'almamoura'); titleEl.textContent = 'تقرير السائقين';
+    container.innerHTML = `<table id="activeReportTable"><thead><tr><th>السائق</th><th>الفرع</th><th>الحالة</th><th>الفواتير</th></tr></thead><tbody>` + drivers.map(d=>`<tr><td>${d.fullName}</td><td>${d.sub}</td><td>${d.status}</td><td>${filtered.filter(x=>x.driver===d.fullName).length}</td></tr>`).join('') + `</tbody></table>`;
+  }
+
+  function exportCurrentReportCSV() {
+    if (!hasPerm('allowexport')) return; const table = document.getElementById('activeReportTable') || document.querySelector('.nationality-group-table'); if (!table) return;
+    let csv = '\uFEFF'; table.querySelectorAll('tr').forEach(r => { csv += Array.from(r.querySelectorAll('th,td')).map(c => `"${c.innerText.replace(/"/g,'""')}"`).join(',') + '\n'; });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `Report_${activeReport}_${TODAY}.csv`; a.click();
+  }
+
+  renderPermsGrid(); renderUsersSelect(); renderUsersTable(); newUserForm();
+  renderDriversSelect(); renderDriversTable(); newDriverForm();
+  resetInvoiceForm(); renderInvoices(); applyPermissionsToUI(); refreshAllLogoElements();
+  syncFromCloud(false);
+  setInterval(() => { if (document.visibilityState === 'visible') syncFromCloud(false); }, 8000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncFromCloud(false); });
+  document.getElementById('loginUser').focus();
+</script>
+</body>
+</html>
