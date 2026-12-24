@@ -1,0 +1,25 @@
+{
+  "name": "شركة أسطول المعمورة للشحن",
+  "short_name": "أسطول المعمورة",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07192d",
+  "theme_color": "#07192d",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./almamoura1.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./almamoura1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
